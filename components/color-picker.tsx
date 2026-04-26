@@ -98,7 +98,8 @@ export function ColorPicker() {
                   className="group relative flex flex-col items-center gap-2 p-3 rounded-lg border border-border/30 hover:border-primary/50 transition-all duration-200 hover:scale-105 bg-secondary/20 hover:bg-secondary/40"
                 >
                   <div
-                    className={`w-8 h-8 rounded-full ${color.class} shadow-lg transition-all duration-200 group-hover:scale-110`}
+                    className="w-8 h-8 rounded-full shadow-lg transition-all duration-200 group-hover:scale-110"
+                    style={{ backgroundColor: `hsl(${color.value})` }}
                   />
                   <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground">
                     {color.name}

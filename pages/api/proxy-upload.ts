@@ -13,6 +13,14 @@ export const config = {
 
 const PRINTER_IP = process.env.PRINTER_IP || '192.168.0.209';
 
+function isAllowedPrinterIP(value: unknown): value is string {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  return /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})$/.test(value);
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -34,7 +42,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       formData.append('File', fs.createReadStream(file.filepath), filename);
     }
     try {
-      const printerUrl = `http://${PRINTER_IP}:3030/uploadFile/upload`;
+      const targetPrinterIP = isAllowedPrinterIP(req.headers['x-printer-ip'])
+        ? req.headers['x-printer-ip']
+        : PRINTER_IP;
+      const printerUrl = `http://${targetPrinterIP}:3030/uploadFile/upload`;
       const response = await fetch(printerUrl, {
         method: 'POST',
         body: formData,

@@ -2,6 +2,7 @@
 
 import { v4 as uuidv4 } from "uuid"
 import SparkMD5 from "spark-md5"
+import { appPath } from "./app-path"
 
 export interface PrinterStatus {
   CurrentStatus: number[]
@@ -588,7 +589,7 @@ export class SDCPClient {
 
   // File Upload via HTTP (chunked, matching original UI)
   async uploadFile(filename: string, fileData: ArrayBuffer, onProgress?: (progress: number) => void): Promise<any> {
-    const url = `/api/proxy-upload`;
+    const url = appPath("/api/proxy-upload");
     const chunkSize = 1024 * 1024 * 1; // 1MB per docs
     const totalSize = fileData.byteLength;
     const uuid = uuidv4();
@@ -616,6 +617,9 @@ export class SDCPClient {
 
       const response = await fetch(url, {
         method: "POST",
+        headers: {
+          "X-Printer-IP": this.printerIP,
+        },
         body: formData,
       });
       lastResponse = await response.json();

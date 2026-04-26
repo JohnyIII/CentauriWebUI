@@ -1,6 +1,7 @@
 "use client"
 
 import { v4 as uuidv4 } from "uuid"
+import { appPath } from "./app-path"
 
 export interface DiscoveredPrinter {
   id: string
@@ -172,7 +173,7 @@ export class UDPDiscovery {
    */
   private async discoverWithBackendProxy(timeout: number, broadcastAddress: string, port: number): Promise<DiscoveredPrinter[]> {
     try {
-      const response = await fetch("/api/discover-printers", {
+      const response = await fetch(appPath("/api/discover-printers"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

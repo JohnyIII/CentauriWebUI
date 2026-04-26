@@ -43,6 +43,7 @@ import {
   Home,
   CheckCircle,
   XCircle,
+  Trash2,
 } from "lucide-react"
 import { Table } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -55,78 +56,84 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Wifi } from "lucide-react"
 
 function PrintFilesTab(props: any) {
-  // All the Print Files tab logic and JSX here, using props as needed
+  const getDisplayName = (name: string) => name.split("/").pop() || name
+  const getFileSizeLabel = (entry: any) => {
+    if (entry.type !== 1 || typeof entry.usedSize !== "number" || !Number.isFinite(entry.usedSize)) {
+      return "-"
+    }
+
+    return `${(entry.usedSize / 1024 / 1024).toFixed(1)} MB`
+  }
+
   return (
-    <>
+    <div>
       {props.uploadProgress !== null && (
         <div className="mb-2">
           <AnimatedProgress value={props.uploadProgress} showPercentage />
         </div>
       )}
-      <div className="mb-2 flex gap-2">
-        <Button size="sm" variant={props.filePath.startsWith("/local/") ? "default" : "outline"} onClick={() => props.handleSwitchStorage("/local/")} disabled={!props.isConnected}>Onboard</Button>
+      <div className="mb-2 flex flex-wrap gap-1.5">
+        <Button size="sm" className="h-8 px-2" variant={props.filePath.startsWith("/local/") ? "default" : "outline"} onClick={() => props.handleSwitchStorage("/local/")} disabled={!props.isConnected}>Onboard</Button>
         {props.filePath !== "/local/" && (
-          <Button size="sm" variant="outline" onClick={props.handleBack} disabled={!props.isConnected}>Back</Button>
+          <Button size="sm" className="h-8 px-2" variant="outline" onClick={props.handleBack} disabled={!props.isConnected}>Back</Button>
         )}
-        <Button size="sm" variant="destructive" onClick={props.handleDeleteSelected} disabled={!props.isConnected || (props.selectedFiles.size === 0 && props.selectedFolders.size === 0)}>Delete Selected</Button>
+        <Button size="sm" className="h-8 px-2" variant="destructive" onClick={props.handleDeleteSelected} disabled={!props.isConnected || (props.selectedFiles.size === 0 && props.selectedFolders.size === 0)}>Delete Selected</Button>
       </div>
-      <div className="mb-2">
-        <Table className="w-full table-fixed">
+      <div className="mb-2 max-h-56 overflow-y-auto pr-1">
+        <Table className="w-full table-fixed text-sm">
           <thead>
-            <tr>
-              <th className="w-8"></th>
-              <th className="w-1/2 truncate">Name</th>
-              <th className="w-20">Type</th>
-              <th className="w-24">Size</th>
-              <th className="w-32">Action</th>
+            <tr className="border-b border-border/40 text-muted-foreground">
+              <th className="w-6 py-1 pr-1"></th>
+              <th className="py-1 pr-2 text-left font-medium">Name</th>
+              <th className="w-14 py-1 pr-2 text-right font-medium">Size</th>
+              <th className="w-20 py-1 text-right font-medium">Action</th>
             </tr>
           </thead>
           <tbody>
             {props.isLoadingFiles ? (
-              <tr><td colSpan={5}>Loading...</td></tr>
+              <tr><td colSpan={4} className="py-3 text-muted-foreground">Loading...</td></tr>
             ) : props.fileEntries.length > 0 ? (
               props.fileEntries.map((entry: any, idx: number) => (
-                <tr key={entry.name}>
-                  <td>
+                <tr key={entry.name} className="border-b border-border/20">
+                  <td className="py-1 pr-1 align-middle">
                     {entry.type === 1 ? (
                       <Checkbox checked={props.selectedFiles.has(entry.name)} onCheckedChange={checked => props.handleSelectFile(entry.name, !!checked)} />
                     ) : (
                       <Checkbox checked={props.selectedFolders.has(entry.name)} onCheckedChange={checked => props.handleSelectFolder(entry.name, !!checked)} />
                     )}
                   </td>
-                  <td className="truncate max-w-xs overflow-hidden whitespace-nowrap" title={entry.name.split("/").pop()}>
+                  <td className="min-w-0 py-1 pr-2 align-middle" title={getDisplayName(entry.name)}>
                     {entry.type === 0 ? (
-                      <Button variant="link" onClick={() => props.handleEnterFolder(entry)}>{entry.name.split("/").pop()?.slice(0, 24)}{entry.name.split("/").pop()?.length > 24 ? '…' : ''}</Button>
+                      <Button variant="link" className="h-7 min-w-0 max-w-full justify-start truncate px-0 py-0 text-sm" onClick={() => props.handleEnterFolder(entry)}>{getDisplayName(entry.name)}</Button>
                     ) : (
-                      <span>{entry.name.split("/").pop()?.slice(0, 24)}{entry.name.split("/").pop()?.length > 24 ? '…' : ''}</span>
+                      <span className="block truncate">{getDisplayName(entry.name)}</span>
                     )}
                   </td>
-                  <td>{entry.type === 0 ? "Folder" : "File"}</td>
-                  <td>{entry.type === 1 ? (entry.usedSize / 1024 / 1024).toFixed(1) + " MB" : "-"}</td>
-                  <td className="space-x-2">
+                  <td className="py-1 pr-2 text-right align-middle tabular-nums text-muted-foreground">{getFileSizeLabel(entry)}</td>
+                  <td className="py-1 text-right align-middle">
                     {entry.type === 1 && (
-                      <Button size="sm" variant="ghost" onClick={() => props.handlePrintControl("start", entry.name)} disabled={!props.isConnected || props.isPrintInProgress}><Play className="w-4 h-4" /></Button>
+                      <Button size="icon" className="mr-1 h-8 w-8" variant="ghost" onClick={() => props.handlePrintControl("start", entry.name)} disabled={!props.isConnected || props.isPrintInProgress}><Play className="h-4 w-4" /></Button>
                     )}
-                    <Button size="sm" variant="destructive" onClick={async () => { await props.deleteFiles(entry.type === 1 ? [entry.name] : [], entry.type === 0 ? [entry.name] : []); props.loadFileList(); }} disabled={!props.isConnected}>Delete</Button>
+                    <Button size="icon" className="h-8 w-8" variant="destructive" onClick={async () => { await props.deleteFiles(entry.type === 1 ? [entry.name] : [], entry.type === 0 ? [entry.name] : []); props.loadFileList(); }} disabled={!props.isConnected} title="Delete"><Trash2 className="h-4 w-4" /></Button>
                   </td>
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={5}>No files or folders found</td></tr>
+              <tr><td colSpan={4} className="py-3 text-muted-foreground">No files or folders found</td></tr>
             )}
           </tbody>
         </Table>
       </div>
-      <div className="flex gap-2 mt-2">
-        <Button size="sm" className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:scale-105 active:scale-95" disabled={!props.isConnected} onClick={() => props.fileInputRef.current?.click()}>
-          <Upload className="w-4 h-4 mr-2" />Upload
+      <div className="mt-2 flex gap-1.5">
+        <Button size="sm" className="h-8 flex-1 bg-primary px-2 hover:bg-primary/90 transition-all duration-200 hover:scale-105 active:scale-95" disabled={!props.isConnected} onClick={() => props.fileInputRef.current?.click()}>
+          <Upload className="mr-1 h-4 w-4" />Upload
           <input ref={props.fileInputRef} type="file" accept=".gcode" onChange={props.handleFileUpload} className="hidden" />
         </Button>
-        <Button size="sm" variant="outline" className="flex-1 border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-105 active:scale-95 bg-transparent" onClick={() => props.loadFileList()} disabled={!props.isConnected}>
-          <Download className="w-4 h-4 mr-2" />Refresh
+        <Button size="sm" variant="outline" className="h-8 flex-1 border-primary/30 bg-transparent px-2 hover:bg-primary/10 transition-all duration-200 hover:scale-105 active:scale-95" onClick={() => props.loadFileList()} disabled={!props.isConnected}>
+          <Download className="mr-1 h-4 w-4" />Refresh
         </Button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -607,7 +614,7 @@ export default function ElegooPrinterUI() {
   const printerStatusText = SDCPClient.getStatusText(currentStatus)
   const printInfoStatus = status?.PrintInfo?.Status;
   // Print status helpers
-  const isPrintActive = printInfoStatus === 1; // Printing
+  const isPrintActive = printInfoStatus === 1 || printInfoStatus === 2 || printInfoStatus === 3 || printInfoStatus === 4;
   const isPrintPausing = printInfoStatus === 5; // Pausing
   const isPrintPaused = printInfoStatus === 6; // Paused
   const isPrintStopping = printInfoStatus === 7; // Stopping
@@ -618,6 +625,10 @@ export default function ElegooPrinterUI() {
     ? Math.round((status.PrintInfo.CurrentLayer / status.PrintInfo.TotalLayer) * 100)
     : 0
   const currentPrintFile = status?.PrintInfo?.Filename || "No active print"
+  const formatTemperature = (value: unknown) => {
+    const numericValue = Number(value)
+    return Number.isFinite(numericValue) ? numericValue.toFixed(1) : "0.0"
+  }
 
   const speedProfiles = [
     { id: "silent", name: "Silent", speed: "50mm/s", color: "bg-blue-500" },
@@ -834,12 +845,13 @@ export default function ElegooPrinterUI() {
       )}
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Print Files */}
         <StatusCard
           title="Print Files"
           icon={<FileText className="w-5 h-5" />}
           status={isConnected ? "online" : "offline"}
+          className="self-start"
         >
           <PrintFilesTab
             {...{
@@ -1067,8 +1079,8 @@ export default function ElegooPrinterUI() {
           <div className="space-y-6">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span>Nozzle: {nozzleInput}°C</span>
-                <span className="text-muted-foreground">Current: {status?.TempOfNozzle || 0}°C</span>
+                <span>Nozzle: {formatTemperature(nozzleInput)}°C</span>
+                <span className="text-muted-foreground">Current: {formatTemperature(status?.TempOfNozzle)}°C</span>
               </div>
               <div className="flex items-center gap-2">
                 <Button size="sm" onClick={() => setNozzleInput(Math.max(0, nozzleInput - 5))} disabled={!isConnected}>-</Button>
@@ -1088,8 +1100,8 @@ export default function ElegooPrinterUI() {
             </div>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span>Bed: {bedInput}°C</span>
-                <span className="text-muted-foreground">Current: {status?.TempOfHotbed || 0}°C</span>
+                <span>Bed: {formatTemperature(bedInput)}°C</span>
+                <span className="text-muted-foreground">Current: {formatTemperature(status?.TempOfHotbed)}°C</span>
               </div>
               <div className="flex items-center gap-2">
                 <Button size="sm" onClick={() => setBedInput(Math.max(0, bedInput - 5))} disabled={!isConnected}>-</Button>
@@ -1390,7 +1402,7 @@ export default function ElegooPrinterUI() {
                   <Cpu className="w-4 h-4 text-primary" />
                   Nozzle Temp:
                 </span>
-                <span className="text-sm font-medium text-primary">{status?.TempOfNozzle || 0}°C</span>
+                <span className="text-sm font-medium text-primary">{formatTemperature(status?.TempOfNozzle)}°C</span>
               </div>
               <AnimatedProgress value={Math.min(((status?.TempOfNozzle || 0) / 250) * 100, 100)} />
             </div>
@@ -1401,7 +1413,7 @@ export default function ElegooPrinterUI() {
                   <MemoryStick className="w-4 h-4 text-blue-400" />
                   Bed Temp:
                 </span>
-                <span className="text-sm font-medium text-blue-400">{status?.TempOfHotbed || 0}°C</span>
+                <span className="text-sm font-medium text-blue-400">{formatTemperature(status?.TempOfHotbed)}°C</span>
               </div>
               <AnimatedProgress value={Math.min(((status?.TempOfHotbed || 0) / 100) * 100, 100)} />
             </div>
