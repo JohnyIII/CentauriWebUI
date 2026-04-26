@@ -620,7 +620,13 @@ export default function ElegooPrinterUI() {
   const isPrintStopping = printInfoStatus === 7; // Stopping
   const isPrintStopped = printInfoStatus === 8; // Stopped
   const isPrintComplete = printInfoStatus === 9; // Complete
-  const isPrintInProgress = isPrintActive || isPrintPausing || isPrintPaused || isPrintStopping;
+  const hasActivePrintDetails = Boolean(
+    status?.PrintInfo?.Filename &&
+      status?.PrintInfo?.Filename !== "No active print" &&
+      ((status?.PrintInfo?.CurrentLayer ?? 0) > 0 || (status?.PrintInfo?.TotalLayer ?? 0) > 0),
+  )
+  const isPrintInProgress =
+    isPrintActive || isPrintPausing || isPrintPaused || isPrintStopping || currentStatus === 1 || hasActivePrintDetails;
   const printProgress = status?.PrintInfo
     ? Math.round((status.PrintInfo.CurrentLayer / status.PrintInfo.TotalLayer) * 100)
     : 0

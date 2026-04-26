@@ -10,7 +10,12 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Elegoo Centauri Carbon UI",
   description: "Advanced 3D printer control interface",
-    generator: 'v0.dev'
+  generator: "v0.dev",
+  icons: {
+    icon: "/placeholder-logo.png",
+    shortcut: "/placeholder-logo.png",
+    apple: "/placeholder-logo.png",
+  },
 }
 
 export default function RootLayout({
