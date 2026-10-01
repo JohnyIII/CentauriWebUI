@@ -15,13 +15,6 @@ export const metadata: Metadata = {
   },
 }
 
-const MODES = [
-  { id: "auto", label: "Auto" },
-  { id: "papir", label: "Papír" },
-  { id: "noc", label: "Noc" },
-  { id: "ruze", label: "Růže" },
-]
-
 export default function RootLayout({
   children,
 }: {
@@ -42,13 +35,10 @@ export default function RootLayout({
               <span className="nx-head__sep">·</span>
               <span className="nx-head__app">CarbonControl</span>
             </a>
-            <div className="nx-modes" role="group" aria-label="Barvy vzhledu">
-              {MODES.map((mode) => (
-                <button key={mode.id} type="button" data-nx-mode-set={mode.id} suppressHydrationWarning>
-                  {mode.label}
-                </button>
-              ))}
-            </div>
+            {/* okno Vzhled (styl + barvy) otevře nova-boot.js */}
+            <button type="button" className="nx-look-btn" data-nx-look-picker="">
+              Vzhled
+            </button>
           </div>
         </header>
         <main className="nx-shell">
