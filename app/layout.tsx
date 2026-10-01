@@ -7,10 +7,11 @@ export const metadata: Metadata = {
   title: "CarbonControl · Teptin",
   description: "Ovládání a monitoring 3D tiskárny Elegoo Centauri Carbon",
   generator: "v0.dev",
+  // ikona dlazdice z portalu (absolutni cesta mimo basePath; generuje yunohost-portal/scripts/build_link_icons.py)
   icons: {
-    icon: "/placeholder-logo.png",
-    shortcut: "/placeholder-logo.png",
-    apple: "/placeholder-logo.png",
+    icon: "/portal/icons/carboncontrol.png",
+    shortcut: "/portal/icons/carboncontrol.png",
+    apple: "/portal/icons/carboncontrol.png",
   },
 }
 
