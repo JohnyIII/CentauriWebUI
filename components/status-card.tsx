@@ -2,8 +2,7 @@
 
 import type React from "react"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 interface StatusCardProps {
@@ -14,37 +13,26 @@ interface StatusCardProps {
   className?: string
 }
 
-export function StatusCard({ title, icon, children, status, className }: StatusCardProps) {
-  const getStatusColor = () => {
-    switch (status) {
-      case "online":
-        return "bg-green-500/20 border-green-500/50"
-      case "warning":
-        return "bg-yellow-500/20 border-yellow-500/50"
-      case "error":
-        return "bg-red-500/20 border-red-500/50"
-      default:
-        return "bg-blue-500/20 border-blue-500/50"
-    }
-  }
+// Pozn.: nadpis je <div>, ne <h3> — `.nx-app h3` z nova-base ma vyssi specificitu nez utility.
+// nova: karta jako papir s tenkou linkou; stav jako .nx-tag (ctverecek v barve stavu)
+const STATUS_TAG: Record<NonNullable<StatusCardProps["status"]>, string> = {
+  online: "nx-tag nx-tag--ok",
+  warning: "nx-tag nx-tag--warn",
+  error: "nx-tag nx-tag--bad",
+  offline: "nx-tag cc-tag-off",
+}
 
+export function StatusCard({ title, icon, children, status, className }: StatusCardProps) {
   return (
-    <Card
-      className={cn(
-        "gradient-bg border-border/50 transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10 animate-slide-up status-indicator",
-        className,
-      )}
-    >
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-foreground">
-            <span className="text-primary">{icon}</span>
-            {title}
-          </div>
-          {status && <Badge className={cn("text-xs animate-pulse-slow", getStatusColor())}>{status}</Badge>}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
+    <Card className={cn("flex min-w-0 flex-col", className)}>
+      <div className="cc-card-head">
+        <div className="flex min-w-0 items-center gap-2 font-serif text-[1.3rem] font-normal tracking-tight">
+          <span className="flex-none text-ink-2 [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>
+          <span className="truncate">{title}</span>
+        </div>
+        {status && <span className={STATUS_TAG[status]}>{status}</span>}
+      </div>
+      <div className="min-w-0 flex-1 p-[18px]">{children}</div>
     </Card>
   )
 }

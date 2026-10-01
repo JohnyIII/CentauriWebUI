@@ -12,7 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AnimatedProgress } from "@/components/animated-progress"
 import { AnimatedSlider } from "@/components/animated-slider"
 import { StatusCard } from "@/components/status-card"
-import { ColorPicker } from "@/components/color-picker"
 import { usePrinter } from "@/lib/printer-context"
 import { SDCPClient } from "@/lib/sdcp-client"
 import {
@@ -55,6 +54,7 @@ import { PrinterDiscovery } from "@/components/printer-discovery"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Wifi } from "lucide-react"
 
+
 function PrintFilesTab(props: any) {
   const getDisplayName = (name: string) => name.split("/").pop() || name
   const getFileSizeLabel = (entry: any) => {
@@ -66,35 +66,35 @@ function PrintFilesTab(props: any) {
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       {props.uploadProgress !== null && (
-        <div className="mb-2">
+        <div className="mb-3">
           <AnimatedProgress value={props.uploadProgress} showPercentage />
         </div>
       )}
-      <div className="mb-2 flex flex-wrap gap-1.5">
-        <Button size="sm" className="h-8 px-2" variant={props.filePath.startsWith("/local/") ? "default" : "outline"} onClick={() => props.handleSwitchStorage("/local/")} disabled={!props.isConnected}>Onboard</Button>
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        <Button size="sm" variant={props.filePath.startsWith("/local/") ? "default" : "outline"} onClick={() => props.handleSwitchStorage("/local/")} disabled={!props.isConnected}>Onboard</Button>
         {props.filePath !== "/local/" && (
-          <Button size="sm" className="h-8 px-2" variant="outline" onClick={props.handleBack} disabled={!props.isConnected}>Back</Button>
+          <Button size="sm" variant="outline" onClick={props.handleBack} disabled={!props.isConnected}>Back</Button>
         )}
-        <Button size="sm" className="h-8 px-2" variant="destructive" onClick={props.handleDeleteSelected} disabled={!props.isConnected || (props.selectedFiles.size === 0 && props.selectedFolders.size === 0)}>Delete Selected</Button>
+        <Button size="sm" variant="destructive" onClick={props.handleDeleteSelected} disabled={!props.isConnected || (props.selectedFiles.size === 0 && props.selectedFolders.size === 0)}>Delete Selected</Button>
       </div>
-      <div className="mb-2 max-h-56 overflow-y-auto pr-1">
+      <div className="mb-3 max-h-64 overflow-y-auto border-y border-rule-soft">
         <Table className="w-full table-fixed text-sm">
           <thead>
-            <tr className="border-b border-border/40 text-muted-foreground">
-              <th className="w-6 py-1 pr-1"></th>
-              <th className="py-1 pr-2 text-left font-medium">Name</th>
-              <th className="w-14 py-1 pr-2 text-right font-medium">Size</th>
-              <th className="w-20 py-1 text-right font-medium">Action</th>
+            <tr className="border-b border-rule">
+              <th className="w-7 py-2 pr-1"></th>
+              <th className="cc-label py-2 pr-2 text-left font-normal">Name</th>
+              <th className="cc-label w-16 py-2 pr-2 text-right font-normal">Size</th>
+              <th className="cc-label w-[4.75rem] py-2 text-right font-normal">Action</th>
             </tr>
           </thead>
           <tbody>
             {props.isLoadingFiles ? (
-              <tr><td colSpan={4} className="py-3 text-muted-foreground">Loading...</td></tr>
+              <tr><td colSpan={4} className="py-3 text-ink-2">Loading...</td></tr>
             ) : props.fileEntries.length > 0 ? (
               props.fileEntries.map((entry: any, idx: number) => (
-                <tr key={entry.name} className="border-b border-border/20">
+                <tr key={entry.name} className="border-b border-rule-soft last:border-b-0 hover:bg-hover">
                   <td className="py-1 pr-1 align-middle">
                     {entry.type === 1 ? (
                       <Checkbox checked={props.selectedFiles.has(entry.name)} onCheckedChange={checked => props.handleSelectFile(entry.name, !!checked)} />
@@ -109,28 +109,28 @@ function PrintFilesTab(props: any) {
                       <span className="block truncate">{getDisplayName(entry.name)}</span>
                     )}
                   </td>
-                  <td className="py-1 pr-2 text-right align-middle tabular-nums text-muted-foreground">{getFileSizeLabel(entry)}</td>
-                  <td className="py-1 text-right align-middle">
+                  <td className="cc-value py-1 pr-2 text-right align-middle text-xs text-ink-2">{getFileSizeLabel(entry)}</td>
+                  <td className="whitespace-nowrap py-1 text-right align-middle">
                     {entry.type === 1 && (
-                      <Button size="icon" className="mr-1 h-8 w-8" variant="ghost" onClick={() => props.handlePrintControl("start", entry.name)} disabled={!props.isConnected || props.isPrintInProgress}><Play className="h-4 w-4" /></Button>
+                      <Button size="icon" className="h-8 w-8" variant="ghost" onClick={() => props.handlePrintControl("start", entry.name)} disabled={!props.isConnected || props.isPrintInProgress} title="Print"><Play className="h-4 w-4" /></Button>
                     )}
-                    <Button size="icon" className="h-8 w-8" variant="destructive" onClick={async () => { await props.deleteFiles(entry.type === 1 ? [entry.name] : [], entry.type === 0 ? [entry.name] : []); props.loadFileList(); }} disabled={!props.isConnected} title="Delete"><Trash2 className="h-4 w-4" /></Button>
+                    <Button size="icon" className="h-8 w-8 text-bad" variant="ghost" onClick={async () => { await props.deleteFiles(entry.type === 1 ? [entry.name] : [], entry.type === 0 ? [entry.name] : []); props.loadFileList(); }} disabled={!props.isConnected} title="Delete"><Trash2 className="h-4 w-4" /></Button>
                   </td>
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={4} className="py-3 text-muted-foreground">No files or folders found</td></tr>
+              <tr><td colSpan={4} className="py-3 text-ink-2">No files or folders found</td></tr>
             )}
           </tbody>
         </Table>
       </div>
-      <div className="mt-2 flex gap-1.5">
-        <Button size="sm" className="h-8 flex-1 bg-primary px-2 hover:bg-primary/90 transition-all duration-200 hover:scale-105 active:scale-95" disabled={!props.isConnected} onClick={() => props.fileInputRef.current?.click()}>
-          <Upload className="mr-1 h-4 w-4" />Upload
+      <div className="flex gap-1.5">
+        <Button size="sm" className="flex-1" disabled={!props.isConnected} onClick={() => props.fileInputRef.current?.click()}>
+          <Upload className="h-4 w-4" />Upload
           <input ref={props.fileInputRef} type="file" accept=".gcode" onChange={props.handleFileUpload} className="hidden" />
         </Button>
-        <Button size="sm" variant="outline" className="h-8 flex-1 border-primary/30 bg-transparent px-2 hover:bg-primary/10 transition-all duration-200 hover:scale-105 active:scale-95" onClick={() => props.loadFileList()} disabled={!props.isConnected}>
-          <Download className="mr-1 h-4 w-4" />Refresh
+        <Button size="sm" variant="outline" className="flex-1" onClick={() => props.loadFileList()} disabled={!props.isConnected}>
+          <Download className="h-4 w-4" />Refresh
         </Button>
       </div>
     </div>
@@ -139,25 +139,25 @@ function PrintFilesTab(props: any) {
 
 function PrintHistoryTab(props: any) {
   return (
-    <Card className="p-4">
-      <h2 className="text-lg font-bold mb-2">Print History</h2>
+    <Card className="p-5">
+      <h2>Print History</h2>
       {props.isLoadingHistory ? (
-        <div>Loading...</div>
+        <div className="text-ink-2">Loading...</div>
       ) : props.historyTasks.length === 0 ? (
-        <div>No print history found.</div>
+        <div className="nx-empty">No print history found.</div>
       ) : (
         <div className="flex flex-col gap-2">
           {props.historyTasks.map((taskId: string) => (
-            <div key={taskId} className="border rounded p-2 flex items-center gap-4 cursor-pointer hover:bg-secondary/30" onClick={() => props.handleSelectTask(taskId)}>
-              <span className="font-mono text-xs">{taskId}</span>
+            <div key={taskId} className="flex cursor-pointer flex-wrap items-start gap-4 border border-rule-soft p-3 hover:border-rule hover:bg-hover" onClick={() => props.handleSelectTask(taskId)}>
+              <span className="cc-value break-all text-xs">{taskId}</span>
               {props.selectedTask === taskId && props.taskDetails && (
-                <div className="ml-4 flex flex-col gap-1">
-                  {props.taskDetails.Thumbnail && <img src={props.taskDetails.Thumbnail} alt="Thumbnail" className="w-24 h-24 object-cover rounded" />}
+                <div className="flex min-w-0 flex-col gap-1 text-sm">
+                  {props.taskDetails.Thumbnail && <img src={props.taskDetails.Thumbnail} alt="Thumbnail" className="h-24 w-24 border border-rule-soft object-cover" />}
                   <div><b>Name:</b> {props.taskDetails.TaskName}</div>
-                  <div><b>Status:</b> {props.taskDetails.TaskStatus}</div>
-                  <div><b>Error Reason:</b> {props.taskDetails.ErrorStatusReason}</div>
-                  <div><b>Start:</b> {new Date(props.taskDetails.BeginTime * 1000).toLocaleString()}</div>
-                  <div><b>End:</b> {new Date(props.taskDetails.EndTime * 1000).toLocaleString()}</div>
+                  <div><b>Status:</b> <span className="cc-value">{props.taskDetails.TaskStatus}</span></div>
+                  <div><b>Error Reason:</b> <span className="cc-value">{props.taskDetails.ErrorStatusReason}</span></div>
+                  <div><b>Start:</b> <span className="cc-value">{new Date(props.taskDetails.BeginTime * 1000).toLocaleString()}</span></div>
+                  <div><b>End:</b> <span className="cc-value">{new Date(props.taskDetails.EndTime * 1000).toLocaleString()}</span></div>
                 </div>
               )}
             </div>
@@ -170,30 +170,30 @@ function PrintHistoryTab(props: any) {
 
 function AdvancedTab(props: any) {
   return (
-    <Card className="p-4 flex flex-col gap-4">
-      <h2 className="text-lg font-bold mb-2">Advanced Controls</h2>
+    <Card className="flex flex-col gap-4 p-5">
+      <h2>Advanced Controls</h2>
       {props.advancedMessage && <Alert>{props.advancedMessage}</Alert>}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <span>Time-lapse:</span>
         <Switch checked={props.isTimeLapseOn} onCheckedChange={props.handleTimeLapseToggle} />
-        <span>{props.isTimeLapseOn ? "Enabled" : "Disabled"}</span>
+        <span className="cc-value text-sm text-ink-2">{props.isTimeLapseOn ? "Enabled" : "Disabled"}</span>
       </div>
-      <div className="flex items-center gap-4">
-        <Button onClick={props.handleStopMaterialFeed}>Stop Material Feed</Button>
-        <Button onClick={props.handleSkipPreheat}>Skip Preheat</Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" onClick={props.handleStopMaterialFeed}>Stop Material Feed</Button>
+        <Button variant="outline" onClick={props.handleSkipPreheat}>Skip Preheat</Button>
       </div>
-      <div className="flex items-center gap-4">
-        <Input value={props.printerName} onChange={e => props.setPrinterName(e.target.value)} placeholder="New printer name" />
+      <div className="flex flex-wrap items-center gap-3">
+        <Input className="sm:flex-1" value={props.printerName} onChange={e => props.setPrinterName(e.target.value)} placeholder="New printer name" />
         <Button onClick={props.handleChangePrinterName}>Change Name</Button>
       </div>
-      <div className="flex items-center gap-4">
-        <Input value={props.terminateUuid} onChange={e => props.setTerminateUuid(e.target.value)} placeholder="Transfer UUID" />
-        <Input value={props.terminateFile} onChange={e => props.setTerminateFile(e.target.value)} placeholder="File name" />
+      <div className="flex flex-wrap items-center gap-3">
+        <Input className="cc-value sm:flex-1" value={props.terminateUuid} onChange={e => props.setTerminateUuid(e.target.value)} placeholder="Transfer UUID" />
+        <Input className="sm:flex-1" value={props.terminateFile} onChange={e => props.setTerminateFile(e.target.value)} placeholder="File name" />
         <Button onClick={props.handleTerminateTransfer}>Terminate Transfer</Button>
       </div>
-      <div className="mt-4">
-        <h3 className="font-semibold mb-2">Extended Status/Attributes</h3>
-        <pre className="bg-secondary/30 rounded p-2 text-xs overflow-x-auto">
+      <div className="mt-2">
+        <h3>Extended Status/Attributes</h3>
+        <pre className="cc-value overflow-x-auto border border-rule-soft bg-hover p-3 text-xs">
 {JSON.stringify(props.attributes, null, 2)}
         </pre>
       </div>
@@ -637,10 +637,10 @@ export default function ElegooPrinterUI() {
   }
 
   const speedProfiles = [
-    { id: "silent", name: "Silent", speed: "50mm/s", color: "bg-blue-500" },
-    { id: "balanced", name: "Balanced", speed: "80mm/s", color: "bg-green-500" },
-    { id: "sport", name: "Sport", speed: "120mm/s", color: "bg-yellow-500" },
-    { id: "ludicrous", name: "Ludicrous", speed: "200mm/s", color: "bg-red-500" },
+    { id: "silent", name: "Silent", speed: "50mm/s", color: "bg-chart-1" },
+    { id: "balanced", name: "Balanced", speed: "80mm/s", color: "bg-ok" },
+    { id: "sport", name: "Sport", speed: "120mm/s", color: "bg-warn" },
+    { id: "ludicrous", name: "Ludicrous", speed: "200mm/s", color: "bg-bad" },
   ]
 
   const getConnectionStatus = () => {
@@ -694,37 +694,131 @@ export default function ElegooPrinterUI() {
   // Add state for collapsible
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
 
-  return (
-    <div className="min-h-screen bg-background text-foreground p-4 transition-all duration-300 theme-transition">
-      {/* Header */}
-      <div className="mb-6 gradient-bg rounded-xl p-6 border border-border/50 animate-slide-up">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-orange-400 bg-clip-text text-transparent">
-            Elegoo Centauri Carbon
-          </h1>
-          <div className="flex items-center gap-4">
-            <Badge
-              variant={connectionStatus.variant}
-              className={`flex items-center gap-2 transition-all duration-300 ${
-                isConnected ? "animate-glow" : "animate-pulse"
-              }`}
-            >
-              <connectionStatus.icon className="w-4 h-4" />
-              {connectionStatus.text}
-            </Badge>
-            <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30 animate-pulse-slow">
-              <Activity className="w-4 h-4 mr-1" />
-              {printerStatusText}
-            </Badge>
-          </div>
-        </div>
+  const tabProps = {
+    isConnected,
+    status,
+    attributes,
+    videoUrl,
+    connect,
+    disconnect,
+    startPrint,
+    pausePrint,
+    stopPrint,
+    continuePrint,
+    setPrintSpeed,
+    setTemperature,
+    setFanSpeeds,
+    setLighting,
+    enableVideoStream,
+    disableVideoStream,
+    getFileList,
+    uploadFile,
+    homeAxis,
+    moveAxis,
+    deleteFiles,
+    getHistoryTasks,
+    getTaskDetails,
+    enableTimeLapse,
+    disableTimeLapse,
+    stopMaterialFeeding,
+    skipPreheating,
+    changePrinterName,
+    terminateFileTransfer,
+    loadFileList,
+    filePath,
+    setFilePath,
+    fileEntries,
+    setFileEntries,
+    selectedFiles,
+    setSelectedFiles,
+    selectedFolders,
+    setSelectedFolders,
+    isLoadingFiles,
+    setIsLoadingFiles,
+    historyTasks,
+    setHistoryTasks,
+    selectedTask,
+    setSelectedTask,
+    taskDetails,
+    setTaskDetails,
+    isLoadingHistory,
+    setIsLoadingHistory,
+    isTimeLapseOn,
+    setIsTimeLapseOn,
+    printerName,
+    setPrinterName,
+    terminateUuid,
+    setTerminateUuid,
+    terminateFile,
+    setTerminateFile,
+    advancedMessage,
+    setAdvancedMessage,
+    uploadProgress,
+    setUploadProgress,
+    fileInputRef,
+    handlePrintControl,
+    handleTemperatureChange,
+    handleFanSpeedChange,
+    handleLightingToggle,
+    handleSpeedProfileChange,
+    handleAxisMovement,
+    handleHoming,
+    handleVideoStream,
+    handleTimeLapseToggle,
+    handleChangePrinterName,
+    handleStopMaterialFeed,
+    handleSkipPreheat,
+    handleTerminateTransfer,
+    selectedStepSize,
+    setSelectedStepSize,
+    nozzleInput,
+    setNozzleInput,
+    bedInput,
+    setBedInput,
+    modelFanSpeed,
+    auxFanSpeed,
+    boxFanSpeed,
+    isModelFanOn,
+    isAuxFanOn,
+    loadHistory,
+    handleSelectTask,
+    handleSelectFile,
+    handleSelectFolder,
+    handleDeleteSelected,
+    handleSwitchStorage,
+    handleFileUpload,
+    handleEnterFolder,
+    handleBack,
+    isAdvancedOpen,
+    setIsAdvancedOpen,
+    isPrintInProgress,
+  }
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Label htmlFor="ip-address" className="text-sm font-medium text-muted-foreground">
-              IP Address:
-            </Label>
-            <div className="relative">
+  const connectionTagClass = isConnecting ? "nx-tag nx-tag--warn" : isConnected ? "nx-tag nx-tag--ok" : "nx-tag nx-tag--bad"
+  const printProgressLabel = Number.isFinite(printProgress) ? printProgress : 0
+
+  return (
+    <div className="min-w-0">
+      {/* Titulek */}
+      <div className="nx-title">
+        <p className="nx-kicker">3D printer · SDCP over LAN</p>
+        <h1>
+          Elegoo Centauri <em>Carbon</em>
+        </h1>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className={connectionTagClass}>{connectionStatus.text}</span>
+          <span className="nx-tag" data-tone="amber">{printerStatusText}</span>
+        </div>
+      </div>
+
+      {/* Pripojeni */}
+      <section className="nx-panel" aria-label="Printer connection">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="nx-field w-full min-w-0 sm:w-auto">
+            <label htmlFor="ip-address" className="nx-field__label">
+              IP Address
+            </label>
+            <div className="flex min-w-0 items-center gap-2">
               <Input
                 id="ip-address"
                 value={ipAddress}
@@ -734,292 +828,139 @@ export default function ElegooPrinterUI() {
                   // Save IP to localStorage when manually changed
                   localStorage.setItem('printerIP', newIP)
                 }}
-                className="w-48 bg-input border-border transition-all duration-200 focus:border-primary focus:ring-primary/20"
+                className="cc-value min-w-0 flex-1 sm:w-52 sm:flex-none"
+                inputMode="decimal"
                 disabled={isConnected}
               />
               {ipLoadedFromCache && !isConnected && (
-                <div className="absolute -top-2 -right-2 flex items-center gap-1">
-                  <Badge 
-                    variant="outline" 
-                    className="text-xs bg-green-500/10 border-green-500/30 text-green-600"
-                  >
-                    Cached
-                  </Badge>
+                <>
+                  <span className="nx-tag nx-tag--ok">Cached</span>
                   <Button
-                    size="sm"
+                    size="icon"
                     variant="ghost"
                     onClick={clearCachedIP}
-                    className="h-4 w-4 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                    className="h-8 w-8 flex-none text-bad"
                     title="Clear cached IP"
+                    aria-label="Clear cached IP"
                   >
                     ×
                   </Button>
-                </div>
+                </>
               )}
             </div>
-            {isConnected ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleDisconnect}
-                className="border-red-500/30 hover:bg-red-500/10 transition-all duration-200 hover:scale-105 active:scale-95 bg-transparent"
-              >
-                <XCircle className="w-4 h-4 mr-2" />
-                Disconnect
+          </div>
+          {isConnected ? (
+            <Button variant="outline" onClick={handleDisconnect} className="text-bad">
+              <XCircle className="h-4 w-4" />
+              Disconnect
+            </Button>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={handleConnect} disabled={isConnecting}>
+                <Settings className="h-4 w-4" />
+                {isConnecting ? "Connecting..." : "Connect"}
               </Button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={handleConnect}
-                  disabled={isConnecting}
-                  className="bg-primary hover:bg-primary/90 transition-all duration-200 hover:scale-105 active:scale-95"
-                >
-                  <Settings className="w-4 h-4 mr-2" />
-                  {isConnecting ? "Connecting..." : "Connect"}
-                </Button>
-                <Dialog open={showDiscoveryDialog} onOpenChange={setShowDiscoveryDialog}>
-                  <DialogTrigger asChild>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-blue-500/30 hover:bg-blue-500/10 transition-all duration-200 hover:scale-105 active:scale-95"
-                    >
-                      <Wifi className="w-4 h-4 mr-2" />
-                      Discover
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle className="flex items-center gap-2">
-                        <Wifi className="w-5 h-5" />
-                        Printer Discovery
-                      </DialogTitle>
-                    </DialogHeader>
-                    <PrinterDiscovery
-                      onPrinterSelected={handlePrinterDiscovered}
-                      onManualConnect={handleManualConnect}
-                    />
-                  </DialogContent>
-                </Dialog>
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-3">
-            {!isConnected && (
-              <Badge variant="outline" className="text-xs">
-                <Wifi className="w-3 h-3 mr-1" />
-                Click "Discover" to find printers
-              </Badge>
-            )}
-            <ColorPicker />
-          </div>
+              <Dialog open={showDiscoveryDialog} onOpenChange={setShowDiscoveryDialog}>
+                <DialogTrigger asChild>
+                  <Button variant="outline">
+                    <Wifi className="h-4 w-4" />
+                    Discover
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2 pr-8">
+                      <Wifi className="h-5 w-5 flex-none text-ink-2" />
+                      Printer Discovery
+                    </DialogTitle>
+                  </DialogHeader>
+                  <PrinterDiscovery
+                    onPrinterSelected={handlePrinterDiscovered}
+                    onManualConnect={handleManualConnect}
+                  />
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
+          {!isConnected && (
+            <span className="flex items-center gap-1.5 pb-2.5 text-sm text-ink-2 sm:ml-auto">
+              <Wifi className="h-3.5 w-3.5 flex-none" />
+              Click &quot;Discover&quot; to find printers
+            </span>
+          )}
         </div>
-      </div>
+      </section>
 
       {/* Recently Discovered Printers */}
       {!isConnected && discoveredPrinters.length > 0 && (
-        <div className="mb-6 p-4 bg-secondary/20 rounded-lg border border-border/50">
-          <h3 className="text-sm font-medium mb-3 flex items-center gap-2">
-            <Wifi className="w-4 h-4" />
+        <section className="nx-note mt-4" aria-label="Recently discovered printers">
+          <div className="cc-label mb-2.5 flex items-center gap-2">
+            <Wifi className="h-3.5 w-3.5" />
             Recently Discovered Printers
-          </h3>
+          </div>
           <div className="flex flex-wrap gap-2">
             {discoveredPrinters.map((printer, index) => (
               <Button
                 key={printer.id || index}
                 size="sm"
                 variant="outline"
-                              onClick={() => {
-                const newIP = printer.data.MainboardIP
-                setIpAddress(newIP)
-                // Save IP to localStorage
-                localStorage.setItem('printerIP', newIP)
-                toast({
-                  title: "Printer Selected",
-                  description: `Ready to connect to ${printer.data.Name}`,
-                })
-              }}
-                className="text-xs"
+                onClick={() => {
+                  const newIP = printer.data.MainboardIP
+                  setIpAddress(newIP)
+                  // Save IP to localStorage
+                  localStorage.setItem('printerIP', newIP)
+                  toast({
+                    title: "Printer Selected",
+                    description: `Ready to connect to ${printer.data.Name}`,
+                  })
+                }}
+                className="h-auto min-h-[34px] max-w-full whitespace-normal py-1.5 text-left"
               >
-                <Wifi className="w-3 h-3 mr-1" />
-                {printer.data.Name} ({printer.data.MainboardIP})
+                <span>{printer.data.Name}</span>
+                <span className="cc-value text-xs font-normal text-ink-2">{printer.data.MainboardIP}</span>
               </Button>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        {/* Print Files */}
-        <StatusCard
-          title="Print Files"
-          icon={<FileText className="w-5 h-5" />}
-          status={isConnected ? "online" : "offline"}
-          className="self-start"
-        >
-          <PrintFilesTab
-            {...{
-              isConnected,
-              status,
-              attributes,
-              videoUrl,
-              connect,
-              disconnect,
-              startPrint,
-              pausePrint,
-              stopPrint,
-              continuePrint,
-              setPrintSpeed,
-              setTemperature,
-              setFanSpeeds,
-              setLighting,
-              enableVideoStream,
-              disableVideoStream,
-              getFileList,
-              uploadFile,
-              homeAxis,
-              moveAxis,
-              deleteFiles,
-              getHistoryTasks,
-              getTaskDetails,
-              enableTimeLapse,
-              disableTimeLapse,
-              stopMaterialFeeding,
-              skipPreheating,
-              changePrinterName,
-              terminateFileTransfer,
-              loadFileList,
-              filePath,
-              setFilePath,
-              fileEntries,
-              setFileEntries,
-              selectedFiles,
-              setSelectedFiles,
-              selectedFolders,
-              setSelectedFolders,
-              isLoadingFiles,
-              setIsLoadingFiles,
-              historyTasks,
-              setHistoryTasks,
-              selectedTask,
-              setSelectedTask,
-              taskDetails,
-              setTaskDetails,
-              isLoadingHistory,
-              setIsLoadingHistory,
-              isTimeLapseOn,
-              setIsTimeLapseOn,
-              printerName,
-              setPrinterName,
-              terminateUuid,
-              setTerminateUuid,
-              terminateFile,
-              setTerminateFile,
-              advancedMessage,
-              setAdvancedMessage,
-              uploadProgress,
-              setUploadProgress,
-              fileInputRef,
-              handlePrintControl,
-              handleTemperatureChange,
-              handleFanSpeedChange,
-              handleLightingToggle,
-              handleSpeedProfileChange,
-              handleAxisMovement,
-              handleHoming,
-              handleVideoStream,
-              handleTimeLapseToggle,
-              handleChangePrinterName,
-              handleStopMaterialFeed,
-              handleSkipPreheat,
-              handleTerminateTransfer,
-              selectedStepSize,
-              setSelectedStepSize,
-              nozzleInput,
-              setNozzleInput,
-              bedInput,
-              setBedInput,
-              modelFanSpeed,
-              auxFanSpeed,
-              boxFanSpeed,
-              isModelFanOn,
-              isAuxFanOn,
-              loadHistory,
-              handleSelectTask,
-              handleSelectFile,
-              handleSelectFolder,
-              handleDeleteSelected,
-              handleSwitchStorage,
-              handleFileUpload,
-              handleEnterFolder,
-              handleBack,
-              isAdvancedOpen,
-              setIsAdvancedOpen,
-              isPrintInProgress,
-            }}
-          />
-        </StatusCard>
-
-        {/* Camera Control */}
-        <StatusCard
-          title="Camera Feed"
-          icon={<Camera className="w-5 h-5" />}
-          status={isConnected ? "online" : "offline"}
-        >
-          <div className="aspect-video bg-secondary/30 rounded-lg mb-4 flex items-center justify-center border border-border/30 relative overflow-hidden">
-            {debugVideoUrl && !cameraError && (
-              <img
-                src={debugVideoUrl}
-                alt="Debug Camera Feed"
-                className="w-full h-full object-cover rounded-lg"
-                onError={(e) => { e.currentTarget.style.display = 'none'; setCameraError(true); }}
-              />
-            )}
-            {cameraError && (
-              <div className="flex flex-col items-center justify-center w-full h-full">
-                <Camera className="w-12 h-12 text-primary/50 animate-pulse-slow" />
-                <span className="text-xs text-muted-foreground mt-2">Camera unavailable.</span>
-                <div className="text-xs text-red-500 text-center mt-2">
-                  Could not load camera feed.<br />
-                  Make sure the printer is on, the camera is connected, and the stream is available at:<br />
-                  <span className="font-mono break-all">{debugVideoUrl || 'Not connected'}</span>
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="text-xs text-muted-foreground text-center break-all">
-            Camera URL: <span className="font-mono">{debugVideoUrl || 'Not connected'}</span>
-          </div>
-        </StatusCard>
-
+      {/* 01 Tisk */}
+      <div className="nx-section-head">
+        <span className="nx-section-head__num">01</span>
+        <h2>Print</h2>
+        <span className="nx-section-head__aside">{isPrintInProgress ? "in progress" : "idle"}</span>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-[18px] md:grid-cols-2 lg:grid-cols-3">
         {/* Current Print Status */}
         <StatusCard
           title="Current Print"
-          icon={<Activity className="w-5 h-5" />}
+          icon={<Activity />}
           status={isPrintInProgress ? "online" : "offline"}
         >
           <div className="space-y-4">
-            <div>
-              <p className="text-sm font-medium text-foreground">{currentPrintFile}</p>
+            <div className="min-w-0">
+              <div className="cc-value truncate text-sm" title={currentPrintFile}>{currentPrintFile}</div>
               {status?.PrintInfo && (
-                <p className="text-xs text-muted-foreground">
+                <div className="cc-value mt-1 text-xs text-ink-2">
                   Layer {status.PrintInfo.CurrentLayer} of {status.PrintInfo.TotalLayer}
-                </p>
+                </div>
               )}
             </div>
-            <AnimatedProgress value={printProgress} showPercentage />
-            <div className="flex gap-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="cc-readout">{printProgressLabel}%</span>
+              <span className="cc-label">Progress</span>
+            </div>
+            <AnimatedProgress value={printProgress} />
+            <div className="flex flex-wrap gap-2">
               {/* Show Pause only when progress bar is updating and not paused */}
               {(printProgress > 0 && printProgress < 100 && !isPrintPaused) && (
                 <Button
                   size="sm"
-                  className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:scale-105 active:scale-95"
+                  className="flex-1"
                   onClick={() => handlePrintControl("pause")}
                   disabled={!isConnected}
                 >
-                  <Pause className="w-4 h-4 mr-2" />
+                  <Pause className="h-4 w-4" />
                   Pause
                 </Button>
               )}
@@ -1027,11 +968,11 @@ export default function ElegooPrinterUI() {
               {(printProgress > 0 && printProgress < 100 && isPrintPaused) && (
                 <Button
                   size="sm"
-                  className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:scale-105 active:scale-95"
+                  className="flex-1"
                   onClick={() => handlePrintControl("continue")}
                   disabled={!isConnected}
                 >
-                  <Play className="w-4 h-4 mr-2" />
+                  <Play className="h-4 w-4" />
                   Resume
                 </Button>
               )}
@@ -1040,11 +981,11 @@ export default function ElegooPrinterUI() {
                 <Button
                   size="sm"
                   variant="destructive"
-                  className="flex-1 transition-all duration-200 hover:scale-105 active:scale-95"
+                  className="flex-1"
                   onClick={() => handlePrintControl("stop")}
                   disabled={!isConnected}
                 >
-                  <Square className="w-4 h-4 mr-2" />
+                  <Square className="h-4 w-4" />
                   Stop
                 </Button>
               )}
@@ -1052,9 +993,130 @@ export default function ElegooPrinterUI() {
           </div>
         </StatusCard>
 
+        {/* Print Files */}
+        <StatusCard
+          title="Print Files"
+          icon={<FileText />}
+          status={isConnected ? "online" : "offline"}
+        >
+          <PrintFilesTab {...tabProps} />
+        </StatusCard>
+
+        {/* Camera Control */}
+        <StatusCard
+          title="Camera Feed"
+          icon={<Camera />}
+          status={isConnected ? "online" : "offline"}
+          className="md:col-span-2 lg:col-span-1"
+        >
+          <div className="relative mb-3 flex aspect-video items-center justify-center overflow-hidden border border-rule-soft bg-hover">
+            {debugVideoUrl && !cameraError && (
+              <img
+                src={debugVideoUrl}
+                alt="Debug Camera Feed"
+                className="h-full w-full object-cover"
+                onError={(e) => { e.currentTarget.style.display = 'none'; setCameraError(true); }}
+              />
+            )}
+            {cameraError && (
+              <div className="flex h-full w-full flex-col items-center justify-center p-3">
+                <Camera className="h-10 w-10 text-ink-3" />
+                <span className="mt-2 text-xs text-ink-2">Camera unavailable.</span>
+                <div className="mt-2 text-center text-xs text-bad">
+                  Could not load camera feed.<br />
+                  Make sure the printer is on, the camera is connected, and the stream is available at:<br />
+                  <span className="cc-value break-all">{debugVideoUrl || 'Not connected'}</span>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="break-all text-center text-xs text-ink-2">
+            Camera URL: <span className="cc-value">{debugVideoUrl || 'Not connected'}</span>
+          </div>
+        </StatusCard>
+      </div>
+
+      {/* 02 Ovladani */}
+      <div className="nx-section-head">
+        <span className="nx-section-head__num">02</span>
+        <h2>Controls</h2>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-[18px] md:grid-cols-2 lg:grid-cols-3">
+        {/* Temperature Control */}
+        <StatusCard
+          title="Temperature"
+          icon={<Thermometer />}
+          status={isConnected ? "online" : "offline"}
+        >
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <div className="cc-label">Nozzle</div>
+                  <div className="cc-readout mt-1.5">
+                    {formatTemperature(status?.TempOfNozzle)}
+                    <span className="ml-0.5 text-base text-ink-2">°C</span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="cc-label">Target</div>
+                  <div className="cc-value mt-1.5 text-sm">{formatTemperature(nozzleInput)}°C</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Button size="sm" variant="outline" className="w-[34px] px-0" onClick={() => setNozzleInput(Math.max(0, nozzleInput - 5))} disabled={!isConnected} aria-label="Nozzle target -5">-</Button>
+                <Input
+                  type="number"
+                  value={nozzleInput}
+                  min={0}
+                  max={300}
+                  step={1}
+                  onChange={e => setNozzleInput(Number(e.target.value))}
+                  className="cc-value h-[34px] w-20 flex-none px-2 text-center text-sm"
+                  aria-label="Nozzle target temperature"
+                  disabled={!isConnected}
+                />
+                <Button size="sm" variant="outline" className="w-[34px] px-0" onClick={() => setNozzleInput(Math.min(300, nozzleInput + 5))} disabled={!isConnected} aria-label="Nozzle target +5">+</Button>
+                <Button size="sm" className="ml-auto" onClick={() => handleTemperatureChange("nozzle", [nozzleInput])} disabled={!isConnected}>Set</Button>
+              </div>
+            </div>
+            <div className="space-y-3 border-t border-rule-soft pt-5">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <div className="cc-label">Bed</div>
+                  <div className="cc-readout mt-1.5">
+                    {formatTemperature(status?.TempOfHotbed)}
+                    <span className="ml-0.5 text-base text-ink-2">°C</span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="cc-label">Target</div>
+                  <div className="cc-value mt-1.5 text-sm">{formatTemperature(bedInput)}°C</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Button size="sm" variant="outline" className="w-[34px] px-0" onClick={() => setBedInput(Math.max(0, bedInput - 5))} disabled={!isConnected} aria-label="Bed target -5">-</Button>
+                <Input
+                  type="number"
+                  value={bedInput}
+                  min={0}
+                  max={120}
+                  step={1}
+                  onChange={e => setBedInput(Number(e.target.value))}
+                  className="cc-value h-[34px] w-20 flex-none px-2 text-center text-sm"
+                  aria-label="Bed target temperature"
+                  disabled={!isConnected}
+                />
+                <Button size="sm" variant="outline" className="w-[34px] px-0" onClick={() => setBedInput(Math.min(120, bedInput + 5))} disabled={!isConnected} aria-label="Bed target +5">+</Button>
+                <Button size="sm" className="ml-auto" onClick={() => handleTemperatureChange("bed", [bedInput])} disabled={!isConnected}>Set</Button>
+              </div>
+            </div>
+          </div>
+        </StatusCard>
+
         {/* Print Speed Control */}
-        <StatusCard title="Print Speed" icon={<Zap className="w-5 h-5" />}>
-          <div className="grid grid-cols-2 gap-3">
+        <StatusCard title="Print Speed" icon={<Zap />}>
+          <div className="grid grid-cols-2 gap-2.5">
             {speedProfiles.map((profile) => (
               <Button
                 key={profile.id}
@@ -1062,80 +1124,25 @@ export default function ElegooPrinterUI() {
                 size="sm"
                 onClick={() => handleSpeedProfileChange(profile.id)}
                 disabled={!isConnected || !(printProgress > 0 && printProgress < 100)}
-                className={`flex flex-col h-auto p-4 transition-all duration-300 hover:scale-105 active:scale-95 ${
-                  printSpeed === profile.id
-                    ? "bg-primary hover:bg-primary/90 animate-glow"
-                    : "border-primary/30 hover:bg-primary/10"
-                }`}
+                className="h-auto flex-col items-stretch gap-1 p-3 text-left"
               >
-                <span className="font-medium">{profile.name}</span>
-                <span className="text-xs opacity-70">{profile.speed}</span>
-                <div className={`w-full h-1 rounded-full mt-2 ${profile.color} opacity-60`}></div>
+                <span>{profile.name}</span>
+                <span className="cc-value text-xs font-normal opacity-75">{profile.speed}</span>
+                <span className={`mt-1.5 block h-1 w-full ${profile.color}`}></span>
               </Button>
             ))}
           </div>
         </StatusCard>
 
-        {/* Temperature Control */}
-        <StatusCard
-          title="Temperature"
-          icon={<Thermometer className="w-5 h-5" />}
-          status={isConnected ? "online" : "offline"}
-        >
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span>Nozzle: {formatTemperature(nozzleInput)}°C</span>
-                <span className="text-muted-foreground">Current: {formatTemperature(status?.TempOfNozzle)}°C</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" onClick={() => setNozzleInput(Math.max(0, nozzleInput - 5))} disabled={!isConnected}>-</Button>
-                <input
-                  type="number"
-                  value={nozzleInput}
-                  min={0}
-                  max={300}
-                  step={1}
-                  onChange={e => setNozzleInput(Number(e.target.value))}
-                  className="w-16 px-2 py-1 border rounded text-center text-black"
-                  disabled={!isConnected}
-                />
-                <Button size="sm" onClick={() => setNozzleInput(Math.min(300, nozzleInput + 5))} disabled={!isConnected}>+</Button>
-                <Button size="sm" onClick={() => handleTemperatureChange("nozzle", [nozzleInput])} disabled={!isConnected}>Set</Button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span>Bed: {formatTemperature(bedInput)}°C</span>
-                <span className="text-muted-foreground">Current: {formatTemperature(status?.TempOfHotbed)}°C</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" onClick={() => setBedInput(Math.max(0, bedInput - 5))} disabled={!isConnected}>-</Button>
-                <input
-                  type="number"
-                  value={bedInput}
-                  min={0}
-                  max={120}
-                  step={1}
-                  onChange={e => setBedInput(Number(e.target.value))}
-                  className="w-16 px-2 py-1 border rounded text-center text-black"
-                  disabled={!isConnected}
-                />
-                <Button size="sm" onClick={() => setBedInput(Math.min(120, bedInput + 5))} disabled={!isConnected}>+</Button>
-                <Button size="sm" onClick={() => handleTemperatureChange("bed", [bedInput])} disabled={!isConnected}>Set</Button>
-              </div>
-            </div>
-          </div>
-        </StatusCard>
-
         {/* Fan & Light Control */}
-        <StatusCard title="Fan & Lights" icon={<Fan className="w-5 h-5" />}>
-          <div className="space-y-6">
+        <StatusCard title="Fan & Lights" icon={<Fan />} className="md:col-span-2 lg:col-span-1">
+          <div className="space-y-3">
             {/* Part Cooling Fan (ModelFan) */}
-            <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg border border-border/30">
-              <Label className="flex items-center gap-2 text-foreground">
-                <Fan className={`w-4 h-4 transition-all duration-300 ${isModelFanOn ? "text-primary animate-spin" : "text-muted-foreground"}`} />
+            <div className="flex items-center justify-between gap-3 border border-rule-soft px-3 py-2.5">
+              <Label className="flex min-w-0 items-center gap-2 text-foreground">
+                <Fan className={`h-4 w-4 flex-none ${isModelFanOn ? "animate-spin text-tone" : "text-ink-3"}`} />
                 Part Cooling Fan
+                <span className="cc-value text-xs font-normal text-ink-2">{modelFanSpeed}%</span>
               </Label>
               <Switch
                 checked={isModelFanOn}
@@ -1146,33 +1153,35 @@ export default function ElegooPrinterUI() {
                     console.error("ModelFan switch failed:", error);
                   }
                 }}
-                className="data-[state=checked]:bg-primary"
                 disabled={!isConnected}
               />
             </div>
             {isModelFanOn && (
-              <AnimatedSlider
-                label="Part Cooling Fan Speed"
-                value={[modelFanSpeed]}
-                onValueChange={async (value) => {
-                  try {
-                    await setFanSpeeds({ ModelFan: value[0], AuxiliaryFan: auxFanSpeed });
-                  } catch (error) {
-                    console.error("ModelFan speed change failed:", error);
-                  }
-                }}
-                max={100}
-                min={0}
-                step={5}
-                unit="%"
-                icon={<Fan className="w-4 h-4 text-primary animate-spin" />}
-              />
+              <div className="px-1 pb-1">
+                <AnimatedSlider
+                  label="Part Cooling Fan Speed"
+                  value={[modelFanSpeed]}
+                  onValueChange={async (value) => {
+                    try {
+                      await setFanSpeeds({ ModelFan: value[0], AuxiliaryFan: auxFanSpeed });
+                    } catch (error) {
+                      console.error("ModelFan speed change failed:", error);
+                    }
+                  }}
+                  max={100}
+                  min={0}
+                  step={5}
+                  unit="%"
+                  icon={<Fan className="h-4 w-4 animate-spin text-tone" />}
+                />
+              </div>
             )}
             {/* Exhaust Fan (AuxiliaryFan) */}
-            <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg border border-border/30">
-              <Label className="flex items-center gap-2 text-foreground">
-                <Fan className={`w-4 h-4 transition-all duration-300 ${isAuxFanOn ? "text-primary animate-spin" : "text-muted-foreground"}`} />
+            <div className="flex items-center justify-between gap-3 border border-rule-soft px-3 py-2.5">
+              <Label className="flex min-w-0 items-center gap-2 text-foreground">
+                <Fan className={`h-4 w-4 flex-none ${isAuxFanOn ? "animate-spin text-tone" : "text-ink-3"}`} />
                 Exhaust Fan
+                <span className="cc-value text-xs font-normal text-ink-2">{auxFanSpeed}%</span>
               </Label>
               <Switch
                 checked={isAuxFanOn}
@@ -1183,254 +1192,176 @@ export default function ElegooPrinterUI() {
                     console.error("AuxFan switch failed:", error);
                   }
                 }}
-                className="data-[state=checked]:bg-primary"
                 disabled={!isConnected}
               />
             </div>
             {isAuxFanOn && (
-              <AnimatedSlider
-                label="Exhaust Fan Speed"
-                value={[auxFanSpeed]}
-                onValueChange={async (value) => {
-                  try {
-                    await setFanSpeeds({ ModelFan: modelFanSpeed, AuxiliaryFan: value[0] });
-                  } catch (error) {
-                    console.error("AuxFan speed change failed:", error);
-                  }
-                }}
-                max={100}
-                min={0}
-                step={5}
-                unit="%"
-                icon={<Fan className="w-4 h-4 text-primary animate-spin" />}
-              />
+              <div className="px-1 pb-1">
+                <AnimatedSlider
+                  label="Exhaust Fan Speed"
+                  value={[auxFanSpeed]}
+                  onValueChange={async (value) => {
+                    try {
+                      await setFanSpeeds({ ModelFan: modelFanSpeed, AuxiliaryFan: value[0] });
+                    } catch (error) {
+                      console.error("AuxFan speed change failed:", error);
+                    }
+                  }}
+                  max={100}
+                  min={0}
+                  step={5}
+                  unit="%"
+                  icon={<Fan className="h-4 w-4 animate-spin text-tone" />}
+                />
+              </div>
             )}
             {/* LED Lights */}
-            <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg border border-border/30">
-              <Label className="flex items-center gap-2 text-foreground">
-                <Lightbulb
-                  className={`w-4 h-4 transition-all duration-300 ${isLightsOn ? "text-yellow-400 animate-pulse" : "text-muted-foreground"}`}
-                />
+            <div className="flex items-center justify-between gap-3 border border-rule-soft px-3 py-2.5">
+              <Label className="flex min-w-0 items-center gap-2 text-foreground">
+                <Lightbulb className={`h-4 w-4 flex-none ${isLightsOn ? "text-tone" : "text-ink-3"}`} />
                 LED Lights
               </Label>
               <Switch
                 checked={isLightsOn}
                 onCheckedChange={handleLightingToggle}
-                className="data-[state=checked]:bg-primary"
                 disabled={!isConnected}
               />
             </div>
-            {/* Remove light brightness slider */}
           </div>
         </StatusCard>
+      </div>
 
+      {/* 03 Pohyb a system */}
+      <div className="nx-section-head">
+        <span className="nx-section-head__num">03</span>
+        <h2>Motion &amp; System</h2>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-3">
         {/* Stepper Control */}
-        <Card className="lg:col-span-2 gradient-bg border-border/50 transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10 animate-slide-up status-indicator">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <Cog className="w-5 h-5 text-primary" />
-              Stepper Control
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Tabs defaultValue="movement" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 bg-secondary/50">
-                <TabsTrigger
-                  value="movement"
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-                >
-                  Movement
-                </TabsTrigger>
-                <TabsTrigger
-                  value="homing"
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-                >
-                  Homing
-                </TabsTrigger>
-              </TabsList>
+        <StatusCard title="Stepper Control" icon={<Cog />} className="lg:col-span-2">
+          <Tabs defaultValue="movement" className="w-full">
+            <TabsList>
+              <TabsTrigger value="movement">Movement</TabsTrigger>
+              <TabsTrigger value="homing">Homing</TabsTrigger>
+            </TabsList>
 
-              <TabsContent value="movement" className="space-y-6 mt-6">
-                <div className="grid grid-cols-3 gap-6">
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium text-muted-foreground">X/Y Movement</Label>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div></div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-110 active:scale-95 bg-transparent"
-                        onClick={() => handleAxisMovement("Y", 1)}
-                        disabled={!isConnected}
-                      >
-                        <ArrowUp className="w-4 h-4" />
-                      </Button>
-                      <div></div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-110 active:scale-95 bg-transparent"
-                        onClick={() => handleAxisMovement("X", -1)}
-                        disabled={!isConnected}
-                      >
-                        <ArrowLeft className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-110 active:scale-95 bg-transparent"
-                        disabled={!isConnected}
-                      >
-                        <Move className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-110 active:scale-95 bg-transparent"
-                        onClick={() => handleAxisMovement("X", 1)}
-                        disabled={!isConnected}
-                      >
-                        <ArrowRight className="w-4 h-4" />
-                      </Button>
-                      <div></div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-110 active:scale-95 bg-transparent"
-                        onClick={() => handleAxisMovement("Y", -1)}
-                        disabled={!isConnected}
-                      >
-                        <ArrowDown className="w-4 h-4" />
-                      </Button>
-                      <div></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium text-muted-foreground">Z Movement</Label>
-                    <div className="flex flex-col gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-110 active:scale-95 bg-transparent"
-                        onClick={() => handleAxisMovement("Z", 1)}
-                        disabled={!isConnected}
-                      >
-                        Z+
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-110 active:scale-95 bg-transparent"
-                        onClick={() => handleAxisMovement("Z", -1)}
-                        disabled={!isConnected}
-                      >
-                        Z-
-                      </Button>
-                    </div>
+            <TabsContent value="movement" className="space-y-5">
+              <div className="flex flex-wrap gap-8">
+                <div className="space-y-2.5">
+                  <div className="cc-label">X/Y Movement</div>
+                  <div className="grid grid-cols-[repeat(3,42px)] gap-1.5">
+                    <div></div>
+                    <Button size="icon" variant="outline" onClick={() => handleAxisMovement("Y", 1)} disabled={!isConnected} aria-label="Y+">
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <div></div>
+                    <Button size="icon" variant="outline" onClick={() => handleAxisMovement("X", -1)} disabled={!isConnected} aria-label="X-">
+                      <ArrowLeft className="h-4 w-4" />
+                    </Button>
+                    <Button size="icon" variant="outline" disabled={!isConnected} aria-hidden="true" tabIndex={-1}>
+                      <Move className="h-4 w-4" />
+                    </Button>
+                    <Button size="icon" variant="outline" onClick={() => handleAxisMovement("X", 1)} disabled={!isConnected} aria-label="X+">
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                    <div></div>
+                    <Button size="icon" variant="outline" onClick={() => handleAxisMovement("Y", -1)} disabled={!isConnected} aria-label="Y-">
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                    <div></div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 p-4 bg-secondary/30 rounded-lg border border-border/30">
-                  <Label className="text-sm font-medium text-muted-foreground">Step Size:</Label>
-                  <div className="flex gap-2">
-                    {[0.1, 1, 10, 100].map((step) => (
-                      <Button
-                        key={step}
-                        size="sm"
-                        variant={selectedStepSize === step ? "default" : "outline"}
-                        className={`transition-all duration-200 hover:scale-110 active:scale-95 ${
-                          selectedStepSize === step
-                            ? "bg-primary hover:bg-primary/90"
-                            : "border-primary/30 hover:bg-primary/10 bg-transparent"
-                        }`}
-                        onClick={() => setSelectedStepSize(step)}
-                      >
-                        {step}mm
-                      </Button>
-                    ))}
+                <div className="space-y-2.5">
+                  <div className="cc-label">Z Movement</div>
+                  <div className="flex w-[72px] flex-col gap-1.5">
+                    <Button variant="outline" className="cc-value" onClick={() => handleAxisMovement("Z", 1)} disabled={!isConnected}>
+                      Z+
+                    </Button>
+                    <Button variant="outline" className="cc-value" onClick={() => handleAxisMovement("Z", -1)} disabled={!isConnected}>
+                      Z-
+                    </Button>
                   </div>
                 </div>
-              </TabsContent>
+              </div>
 
-              <TabsContent value="homing" className="space-y-4 mt-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <Button
-                    variant="outline"
-                    className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-105 active:scale-95 bg-transparent"
-                    onClick={() => handleHoming("X")}
-                    disabled={!isConnected}
-                  >
-                    <Home className="w-4 h-4 mr-2" />
-                    Home X
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-105 active:scale-95 bg-transparent"
-                    onClick={() => handleHoming("Y")}
-                    disabled={!isConnected}
-                  >
-                    <Home className="w-4 h-4 mr-2" />
-                    Home Y
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="border-primary/30 hover:bg-primary/10 transition-all duration-200 hover:scale-105 active:scale-95 bg-transparent"
-                    onClick={() => handleHoming("Z")}
-                    disabled={!isConnected}
-                  >
-                    <Home className="w-4 h-4 mr-2" />
-                    Home Z
-                  </Button>
-                  <Button
-                    className="bg-primary hover:bg-primary/90 transition-all duration-200 hover:scale-105 active:scale-95"
-                    onClick={() => handleHoming()}
-                    disabled={!isConnected}
-                  >
-                    <Home className="w-4 h-4 mr-2" />
-                    Home All
-                  </Button>
+              <div className="flex flex-wrap items-center gap-3 border-t border-rule-soft pt-4">
+                <span className="cc-label">Step Size</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {[0.1, 1, 10, 100].map((step) => (
+                    <Button
+                      key={step}
+                      size="sm"
+                      variant={selectedStepSize === step ? "default" : "outline"}
+                      className="cc-value font-normal"
+                      onClick={() => setSelectedStepSize(step)}
+                    >
+                      {step}mm
+                    </Button>
+                  ))}
                 </div>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="homing">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <Button variant="outline" onClick={() => handleHoming("X")} disabled={!isConnected}>
+                  <Home className="h-4 w-4" />
+                  Home X
+                </Button>
+                <Button variant="outline" onClick={() => handleHoming("Y")} disabled={!isConnected}>
+                  <Home className="h-4 w-4" />
+                  Home Y
+                </Button>
+                <Button variant="outline" onClick={() => handleHoming("Z")} disabled={!isConnected}>
+                  <Home className="h-4 w-4" />
+                  Home Z
+                </Button>
+                <Button onClick={() => handleHoming()} disabled={!isConnected}>
+                  <Home className="h-4 w-4" />
+                  Home All
+                </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </StatusCard>
 
         {/* System Status */}
         <StatusCard
           title="System Status"
-          icon={<Activity className="w-5 h-5" />}
+          icon={<Activity />}
           status={isConnected ? "online" : "offline"}
         >
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-sm flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-primary" />
-                  Nozzle Temp:
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm">
+                  <Cpu className="h-4 w-4 text-ink-2" />
+                  Nozzle Temp
                 </span>
-                <span className="text-sm font-medium text-primary">{formatTemperature(status?.TempOfNozzle)}°C</span>
+                <span className="cc-value text-sm">{formatTemperature(status?.TempOfNozzle)}°C</span>
               </div>
               <AnimatedProgress value={Math.min(((status?.TempOfNozzle || 0) / 250) * 100, 100)} />
             </div>
 
             <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-sm flex items-center gap-2">
-                  <MemoryStick className="w-4 h-4 text-blue-400" />
-                  Bed Temp:
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm">
+                  <MemoryStick className="h-4 w-4 text-ink-2" />
+                  Bed Temp
                 </span>
-                <span className="text-sm font-medium text-blue-400">{formatTemperature(status?.TempOfHotbed)}°C</span>
+                <span className="cc-value text-sm">{formatTemperature(status?.TempOfHotbed)}°C</span>
               </div>
               <AnimatedProgress value={Math.min(((status?.TempOfHotbed || 0) / 100) * 100, 100)} />
             </div>
 
             <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-sm flex items-center gap-2">
-                  <HardDrive className="w-4 h-4 text-green-400" />
-                  Storage:
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm">
+                  <HardDrive className="h-4 w-4 text-ink-2" />
+                  Storage
                 </span>
-                <span className="text-sm font-medium text-green-400">
+                <span className="cc-value text-sm">
                   {attributes?.RemainingMemory
                     ? `${(attributes.RemainingMemory / 1024 / 1024 / 1024).toFixed(1)}GB`
                     : "Unknown"}
@@ -1445,141 +1376,48 @@ export default function ElegooPrinterUI() {
               />
             </div>
 
-            <div className="pt-4 border-t border-border/30 space-y-1">
-              <p className="text-xs text-muted-foreground">Firmware: {attributes?.FirmwareVersion || "Unknown"}</p>
-              <p className="text-xs text-muted-foreground">Protocol: {attributes?.ProtocolVersion || "Unknown"}</p>
-              <p className="text-xs text-primary animate-pulse-slow">{isConnected ? "Connected" : "Disconnected"}</p>
+            <div className="space-y-1.5 border-t border-rule-soft pt-4">
+              <div className="cc-value break-all text-xs text-ink-2">Firmware: {attributes?.FirmwareVersion || "Unknown"}</div>
+              <div className="cc-value break-all text-xs text-ink-2">Protocol: {attributes?.ProtocolVersion || "Unknown"}</div>
+              <span className={isConnected ? "nx-tag nx-tag--ok" : "nx-tag nx-tag--bad"}>{isConnected ? "Connected" : "Disconnected"}</span>
             </div>
           </div>
         </StatusCard>
       </div>
+
       {/* Advanced (Dev Only) */}
       <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen} className="mt-12">
-        <div className="flex items-center cursor-pointer select-none mb-2" onClick={() => setIsAdvancedOpen(v => !v)}>
-          {isAdvancedOpen ? <ChevronDown className="w-5 h-5 mr-2 text-red-500" /> : <ChevronRight className="w-5 h-5 mr-2 text-red-500" />}
-          <h2 className="text-lg font-bold text-red-500">Advanced (Dev Only)</h2>
-        </div>
+        <button
+          type="button"
+          className="mb-3 flex w-full cursor-pointer select-none items-center gap-2 border-t border-dashed border-bad bg-transparent pt-3 text-left text-bad"
+          aria-expanded={isAdvancedOpen}
+          onClick={() => setIsAdvancedOpen(v => !v)}
+        >
+          {isAdvancedOpen ? <ChevronDown className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+          <span className="font-serif text-xl">Advanced (Dev Only)</span>
+        </button>
         {isAdvancedOpen && (
-          <Card className="p-4 border-2 border-dashed border-red-500 bg-background/80">
+          <div className="border border-dashed border-bad bg-paper p-4">
             <Tabs defaultValue="files" className="w-full">
-              <TabsList className="mb-4">
+              <TabsList className="mb-1">
                 {tabsConfig.map(tab => (
                   <TabsTrigger key={tab.id} value={tab.id}>{tab.label}</TabsTrigger>
                 ))}
               </TabsList>
               {tabsConfig.map(tab => (
                 <TabsContent key={tab.id} value={tab.id}>
-                  <tab.component
-                    {...{
-                      isConnected,
-                      status,
-                      attributes,
-                      videoUrl,
-                      connect,
-                      disconnect,
-                      startPrint,
-                      pausePrint,
-                      stopPrint,
-                      continuePrint,
-                      setPrintSpeed,
-                      setTemperature,
-                      setFanSpeeds,
-                      setLighting,
-                      enableVideoStream,
-                      disableVideoStream,
-                      getFileList,
-                      uploadFile,
-                      homeAxis,
-                      moveAxis,
-                      deleteFiles,
-                      getHistoryTasks,
-                      getTaskDetails,
-                      enableTimeLapse,
-                      disableTimeLapse,
-                      stopMaterialFeeding,
-                      skipPreheating,
-                      changePrinterName,
-                      terminateFileTransfer,
-                      loadFileList,
-                      filePath,
-                      setFilePath,
-                      fileEntries,
-                      setFileEntries,
-                      selectedFiles,
-                      setSelectedFiles,
-                      selectedFolders,
-                      setSelectedFolders,
-                      isLoadingFiles,
-                      setIsLoadingFiles,
-                      historyTasks,
-                      setHistoryTasks,
-                      selectedTask,
-                      setSelectedTask,
-                      taskDetails,
-                      setTaskDetails,
-                      isLoadingHistory,
-                      setIsLoadingHistory,
-                      isTimeLapseOn,
-                      setIsTimeLapseOn,
-                      printerName,
-                      setPrinterName,
-                      terminateUuid,
-                      setTerminateUuid,
-                      terminateFile,
-                      setTerminateFile,
-                      advancedMessage,
-                      setAdvancedMessage,
-                      uploadProgress,
-                      setUploadProgress,
-                      fileInputRef,
-                      handlePrintControl,
-                      handleTemperatureChange,
-                      handleFanSpeedChange,
-                      handleLightingToggle,
-                      handleSpeedProfileChange,
-                      handleAxisMovement,
-                      handleHoming,
-                      handleVideoStream,
-                      handleTimeLapseToggle,
-                      handleChangePrinterName,
-                      handleStopMaterialFeed,
-                      handleSkipPreheat,
-                      handleTerminateTransfer,
-                      selectedStepSize,
-                      setSelectedStepSize,
-                      nozzleInput,
-                      setNozzleInput,
-                      bedInput,
-                      setBedInput,
-                      modelFanSpeed,
-                      auxFanSpeed,
-                      boxFanSpeed,
-                      isModelFanOn,
-                      isAuxFanOn,
-                      loadHistory,
-                      handleSelectTask,
-                      handleSelectFile,
-                      handleSelectFolder,
-                      handleDeleteSelected,
-                      handleSwitchStorage,
-                      handleFileUpload,
-                      handleEnterFolder,
-                      handleBack,
-                      isAdvancedOpen,
-                      setIsAdvancedOpen,
-                      isPrintInProgress,
-                    }}
-                  />
+                  <tab.component {...tabProps} />
                 </TabsContent>
               ))}
             </Tabs>
-          </Card>
+          </div>
         )}
       </Collapsible>
+
       {/* Footer with protocol credit and quote */}
-      <div className="mt-12 text-center text-xs text-muted-foreground opacity-80">
-        <div>Protocol put together by <span className="font-semibold">voidsshadows</span> on Discord.</div>
-        <div className="italic mt-2">“Life moves pretty fast. If you don't stop and look around once in a while, you could miss it.”<br />— Ferris Bueller's Day Off</div>
+      <div className="mt-12 border-t border-rule-soft pt-5 text-center text-xs text-ink-3">
+        <div>Protocol put together by <span className="font-semibold text-ink-2">voidsshadows</span> on Discord.</div>
+        <div className="mt-2 font-serif text-sm italic">“Life moves pretty fast. If you don't stop and look around once in a while, you could miss it.”<br />— Ferris Bueller's Day Off</div>
       </div>
     </div>
   )

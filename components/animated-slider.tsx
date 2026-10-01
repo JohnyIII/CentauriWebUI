@@ -25,15 +25,15 @@ export function AnimatedSlider({ label, value, onValueChange, max, min, step, un
       <div className="flex items-center justify-between">
         <Label
           className={`text-sm font-medium flex items-center gap-2 transition-colors duration-200 ${
-            isActive ? "text-primary" : "text-muted-foreground"
+            isActive ? "text-foreground" : "text-ink-2"
           }`}
         >
           {icon}
           {label}
         </Label>
         <span
-          className={`text-sm font-bold transition-all duration-300 ${
-            isActive ? "text-primary scale-110" : "text-foreground"
+          className={`cc-value text-sm transition-colors duration-200 ${
+            isActive ? "text-tone" : "text-foreground"
           }`}
         >
           {value[0]}
@@ -46,7 +46,7 @@ export function AnimatedSlider({ label, value, onValueChange, max, min, step, un
         max={max}
         min={min}
         step={step}
-        className="transition-all duration-200 hover:scale-[1.02]"
+        className="py-2"
         onPointerDown={() => setIsActive(true)}
         onPointerUp={() => setIsActive(false)}
       />

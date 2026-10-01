@@ -20,11 +20,11 @@ export function AnimatedProgress({ value, className, showPercentage = false }: A
   }, [value])
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <Progress value={animatedValue} className={`transition-all duration-500 ease-out ${className}`} />
       {showPercentage && (
         <div className="text-right">
-          <span className="text-sm font-medium text-primary animate-pulse-slow">{Math.round(animatedValue)}%</span>
+          <span className="cc-value text-sm text-foreground">{Math.round(animatedValue)}%</span>
         </div>
       )}
     </div>

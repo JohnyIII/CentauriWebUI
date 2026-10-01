@@ -6,7 +6,8 @@ import * as RechartsPrimitive from "recharts"
 import { cn } from "@/lib/utils"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
-const THEMES = { light: "", dark: ".dark" } as const
+// Nova: barvy grafu jsou --nx-chart-* tokeny, ktere se prepinaji s rezimem (data-nx-mode); zadna .dark varianta.
+const THEMES = { light: "" } as const
 
 export type ChartConfig = {
   [k in string]: {

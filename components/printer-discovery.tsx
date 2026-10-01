@@ -2,9 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Loader2, Search, Wifi, WifiOff, RefreshCw } from "lucide-react"
+import { Loader2, Search, WifiOff, RefreshCw } from "lucide-react"
 import { UDPDiscovery, type DiscoveredPrinter } from "@/lib/udp-discovery"
 
 interface PrinterDiscoveryProps {
@@ -91,29 +89,22 @@ export function PrinterDiscovery({ onPrinterSelected, onManualConnect }: Printer
   const getStatusBadge = (printer: DiscoveredPrinter) => {
     const age = Date.now() - printer.timestamp
     if (age < 5000) {
-      return <Badge variant="default" className="bg-green-500">Online</Badge>
+      return <span className="nx-tag nx-tag--ok">Online</span>
     } else if (age < 30000) {
-      return <Badge variant="secondary">Recent</Badge>
+      return <span className="nx-tag nx-tag--warn">Recent</span>
     } else {
-      return <Badge variant="outline">Stale</Badge>
+      return <span className="nx-tag cc-tag-off">Stale</span>
     }
   }
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Wifi className="w-5 h-5" />
-          Printer Discovery
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="w-full min-w-0 space-y-4">
         {/* Discovery Controls */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             onClick={startDiscovery}
             disabled={isDiscovering}
-            className="flex-1"
+            className="min-w-[12rem] flex-1"
           >
             {isDiscovering ? (
               <>
@@ -149,14 +140,12 @@ export function PrinterDiscovery({ onPrinterSelected, onManualConnect }: Printer
 
         {/* Error Display */}
         {discoveryError && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-            <p className="text-red-700 text-sm">{discoveryError}</p>
-          </div>
+          <div className="nx-note nx-note--bad text-sm text-bad" role="alert">{discoveryError}</div>
         )}
 
         {/* Discovery Status */}
         {isDiscovering && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2 text-sm text-ink-2">
             <Loader2 className="w-4 h-4 animate-spin" />
             Scanning network for printers...
           </div>
@@ -165,29 +154,29 @@ export function PrinterDiscovery({ onPrinterSelected, onManualConnect }: Printer
         {/* Discovered Printers */}
         {discoveredPrinters.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">Discovered Printers ({discoveredPrinters.length})</h3>
+            <div className="cc-label">Discovered printers · <span className="cc-value">{discoveredPrinters.length}</span></div>
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {discoveredPrinters.map((printer) => (
                 <div
                   key={printer.id}
-                  className="p-3 border rounded-lg hover:bg-secondary/50 cursor-pointer transition-colors"
+                  className="cursor-pointer border border-rule-soft bg-paper p-3 transition-colors hover:border-rule hover:bg-hover"
                   onClick={() => handlePrinterSelect(printer)}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-medium">{printer.data.Name}</h4>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-serif text-lg">{printer.data.Name}</span>
                         {getStatusBadge(printer)}
                       </div>
-                      <p className="text-sm text-muted-foreground">
-                        {printer.data.MachineName} • {printer.data.BrandName}
-                      </p>
-                      <p className="text-xs text-muted-foreground font-mono">
-                        {printer.data.MainboardIP} • ID: {printer.data.MainboardID}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Protocol: {printer.data.ProtocolVersion} • Firmware: {printer.data.FirmwareVersion}
-                      </p>
+                      <div className="text-sm text-ink-2">
+                        {printer.data.MachineName} · {printer.data.BrandName}
+                      </div>
+                      <div className="cc-value break-all text-xs text-ink-2">
+                        {printer.data.MainboardIP} · ID: {printer.data.MainboardID}
+                      </div>
+                      <div className="cc-value text-xs text-ink-3">
+                        Protocol: {printer.data.ProtocolVersion} · Firmware: {printer.data.FirmwareVersion}
+                      </div>
                     </div>
                     <Button size="sm" variant="outline">
                       Connect
@@ -201,16 +190,16 @@ export function PrinterDiscovery({ onPrinterSelected, onManualConnect }: Printer
 
         {/* No Printers Found */}
         {!isDiscovering && discoveredPrinters.length === 0 && !discoveryError && (
-          <div className="text-center py-8 text-muted-foreground">
-            <WifiOff className="w-12 h-12 mx-auto mb-4 opacity-50" />
-            <p>No printers discovered</p>
-            <p className="text-sm">Click "Discover Printers" to scan your network</p>
+          <div className="nx-empty">
+            <WifiOff className="mx-auto mb-3 h-8 w-8 text-ink-3" />
+            <strong>No printers discovered</strong>
+            Click &quot;Discover Printers&quot; to scan your network
           </div>
         )}
 
         {/* Discovery Info */}
-        <div className="text-xs text-muted-foreground bg-secondary/30 p-3 rounded-md">
-          <p><strong>Discovery Methods:</strong></p>
+        <div className="border-t border-rule-soft pt-3 text-xs text-ink-2">
+          <div className="cc-label">Discovery methods</div>
           <ul className="list-disc list-inside space-y-1 mt-1">
             <li>WebRTC-based local network scanning</li>
             <li>Backend UDP broadcast (if available)</li>
@@ -218,7 +207,6 @@ export function PrinterDiscovery({ onPrinterSelected, onManualConnect }: Printer
             <li>Simulated discovery (development)</li>
           </ul>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   )
 } 
