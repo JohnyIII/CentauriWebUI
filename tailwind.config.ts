@@ -2,6 +2,8 @@ import type { Config } from "tailwindcss";
 
 // Nova (teptin-design/nova): shadcn barvy mapovane primo na --nx-* tokeny.
 // Rezim (auto/papir/noc/ruze) prepina nova-boot.js pres <html data-nx-mode>, proto zadne HSL ani .dark.
+// Styl (noviny/sklo/cisty/hravy, <html data-nx-style>) ridi rohy, stiny a plochy pres --nx-radius*/--nx-elev*/--nx-surface
+// z nova-styles.css: Noviny = rovne rohy a posunuty stin jako drive, ostatni styly zaoblene.
 // Tailwind 3 neumi opacity modifikator (bg-primary/50) nad var(); barva je proto funkce,
 // ktera pro modifikator sklada color-mix. Opacity core pluginy jsou vypnute, aby plne barvy zustaly var().
 type ColorFn = (args: { opacityValue?: string }) => string;
@@ -29,16 +31,19 @@ const config: Config = {
     ringOpacity: false,
   },
   theme: {
-    // rovne rohy jako portal; rounded-full (kolecka) zustava
+    // rohy podle stylu: sm/md = tlacitka, stitky (--nx-radius), lg+ = karty, panely (--nx-radius-lg);
+    // input = pole formularu, seg = polozka uvnitr segmentu (zalozky); rounded-full (kolecka) zustava
     borderRadius: {
       none: "0",
-      sm: "0",
-      DEFAULT: "0",
-      md: "0",
-      lg: "0",
-      xl: "0",
-      "2xl": "0",
-      "3xl": "0",
+      sm: "var(--nx-radius)",
+      DEFAULT: "var(--nx-radius)",
+      md: "var(--nx-radius)",
+      lg: "var(--nx-radius-lg)",
+      xl: "var(--nx-radius-lg)",
+      "2xl": "var(--nx-radius-lg)",
+      "3xl": "var(--nx-radius-lg)",
+      input: "var(--nx-radius-input)",
+      seg: "max(0px, calc(var(--nx-radius) - var(--nx-seg-pad)))",
       full: "9999px",
     },
     fontFamily: {
@@ -87,10 +92,20 @@ const config: Config = {
         warn: nx("warn"),
         bad: nx("bad"),
         tone: tok("var(--tone, var(--nx-accent))"),
+        // plochy a linky podle stylu (nova-styles.css)
+        surface: { DEFAULT: nx("surface"), border: nx("surface-border") },
+        "card-border": nx("card-border"),
+        control: nx("control-border"),
+        "input-bg": nx("input-bg"),
+        "seg-divider": nx("seg-divider"),
       } as unknown as Record<string, string>,
+      // stiny podle stylu: Noviny = posunuty inkoust (5px / 3px), ostatni styly mekke
       boxShadow: {
-        offset: "var(--nx-shadow)",
-        "offset-sm": "var(--nx-shadow-sm)",
+        offset: "var(--nx-elev-hover)",
+        "offset-sm": "var(--nx-btn-elev-hover-2)",
+        btn: "var(--nx-btn-elev-hover)",
+        card: "var(--nx-elev)",
+        "card-hover": "var(--nx-elev-hover)",
       },
       keyframes: {
         "accordion-down": {

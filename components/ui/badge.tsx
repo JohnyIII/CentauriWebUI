@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
   // nova .nx-tag: mono stitek s tenkou linkou
-  "inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 font-mono text-[0.72rem] font-normal leading-snug transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-[0.72rem] font-normal leading-snug transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {

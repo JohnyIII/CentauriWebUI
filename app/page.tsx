@@ -148,11 +148,11 @@ function PrintHistoryTab(props: any) {
       ) : (
         <div className="flex flex-col gap-2">
           {props.historyTasks.map((taskId: string) => (
-            <div key={taskId} className="flex cursor-pointer flex-wrap items-start gap-4 border border-rule-soft p-3 hover:border-rule hover:bg-hover" onClick={() => props.handleSelectTask(taskId)}>
+            <div key={taskId} className="flex cursor-pointer flex-wrap items-start gap-4 rounded-lg border border-rule-soft p-3 hover:border-rule hover:bg-hover" onClick={() => props.handleSelectTask(taskId)}>
               <span className="cc-value break-all text-xs">{taskId}</span>
               {props.selectedTask === taskId && props.taskDetails && (
                 <div className="flex min-w-0 flex-col gap-1 text-sm">
-                  {props.taskDetails.Thumbnail && <img src={props.taskDetails.Thumbnail} alt="Thumbnail" className="h-24 w-24 border border-rule-soft object-cover" />}
+                  {props.taskDetails.Thumbnail && <img src={props.taskDetails.Thumbnail} alt="Thumbnail" className="h-24 w-24 rounded-lg border border-rule-soft object-cover" />}
                   <div><b>Name:</b> {props.taskDetails.TaskName}</div>
                   <div><b>Status:</b> <span className="cc-value">{props.taskDetails.TaskStatus}</span></div>
                   <div><b>Error Reason:</b> <span className="cc-value">{props.taskDetails.ErrorStatusReason}</span></div>
@@ -193,7 +193,7 @@ function AdvancedTab(props: any) {
       </div>
       <div className="mt-2">
         <h3>Extended Status/Attributes</h3>
-        <pre className="cc-value overflow-x-auto border border-rule-soft bg-hover p-3 text-xs">
+        <pre className="cc-value overflow-x-auto rounded-lg border border-rule-soft bg-hover p-3 text-xs">
 {JSON.stringify(props.attributes, null, 2)}
         </pre>
       </div>
@@ -1009,7 +1009,7 @@ export default function ElegooPrinterUI() {
           status={isConnected ? "online" : "offline"}
           className="md:col-span-2 lg:col-span-1"
         >
-          <div className="relative mb-3 flex aspect-video items-center justify-center overflow-hidden border border-rule-soft bg-hover">
+          <div className="relative mb-3 flex aspect-video items-center justify-center overflow-hidden rounded-lg border border-rule-soft bg-hover">
             {debugVideoUrl && !cameraError && (
               <img
                 src={debugVideoUrl}
@@ -1124,11 +1124,11 @@ export default function ElegooPrinterUI() {
                 size="sm"
                 onClick={() => handleSpeedProfileChange(profile.id)}
                 disabled={!isConnected || !(printProgress > 0 && printProgress < 100)}
-                className="h-auto flex-col items-stretch gap-1 p-3 text-left"
+                className="h-auto flex-col items-stretch gap-1 rounded-lg p-3 text-left"
               >
                 <span>{profile.name}</span>
                 <span className="cc-value text-xs font-normal opacity-75">{profile.speed}</span>
-                <span className={`mt-1.5 block h-1 w-full ${profile.color}`}></span>
+                <span className={`mt-1.5 block h-1 w-full rounded-md ${profile.color}`}></span>
               </Button>
             ))}
           </div>
@@ -1138,7 +1138,7 @@ export default function ElegooPrinterUI() {
         <StatusCard title="Fan & Lights" icon={<Fan />} className="md:col-span-2 lg:col-span-1">
           <div className="space-y-3">
             {/* Part Cooling Fan (ModelFan) */}
-            <div className="flex items-center justify-between gap-3 border border-rule-soft px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-rule-soft px-3 py-2.5">
               <Label className="flex min-w-0 items-center gap-2 text-foreground">
                 <Fan className={`h-4 w-4 flex-none ${isModelFanOn ? "animate-spin text-tone" : "text-ink-3"}`} />
                 Part Cooling Fan
@@ -1177,7 +1177,7 @@ export default function ElegooPrinterUI() {
               </div>
             )}
             {/* Exhaust Fan (AuxiliaryFan) */}
-            <div className="flex items-center justify-between gap-3 border border-rule-soft px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-rule-soft px-3 py-2.5">
               <Label className="flex min-w-0 items-center gap-2 text-foreground">
                 <Fan className={`h-4 w-4 flex-none ${isAuxFanOn ? "animate-spin text-tone" : "text-ink-3"}`} />
                 Exhaust Fan
@@ -1216,7 +1216,7 @@ export default function ElegooPrinterUI() {
               </div>
             )}
             {/* LED Lights */}
-            <div className="flex items-center justify-between gap-3 border border-rule-soft px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-rule-soft px-3 py-2.5">
               <Label className="flex min-w-0 items-center gap-2 text-foreground">
                 <Lightbulb className={`h-4 w-4 flex-none ${isLightsOn ? "text-tone" : "text-ink-3"}`} />
                 LED Lights
@@ -1394,10 +1394,10 @@ export default function ElegooPrinterUI() {
           onClick={() => setIsAdvancedOpen(v => !v)}
         >
           {isAdvancedOpen ? <ChevronDown className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
-          <span className="font-serif text-xl">Advanced (Dev Only)</span>
+          <span className="cc-head text-xl">Advanced (Dev Only)</span>
         </button>
         {isAdvancedOpen && (
-          <div className="border border-dashed border-bad bg-paper p-4">
+          <div className="rounded-lg border border-dashed border-bad bg-paper p-4">
             <Tabs defaultValue="files" className="w-full">
               <TabsList className="mb-1">
                 {tabsConfig.map(tab => (

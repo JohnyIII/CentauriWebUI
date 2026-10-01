@@ -18,14 +18,20 @@
 }
 
 @layer components {
-  /* karta tiskarny: papir s tenkou linkou, hlavicka oddelena linkou */
+  /* karta tiskarny: hlavicka oddelena linkou karty (Cisty bez linky, Hravy v tonu) */
   .cc-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 14px 18px 12px;
-    border-bottom: 1px solid var(--nx-rule-soft);
+    border-bottom: var(--nx-border-w) solid var(--nx-card-border);
+  }
+
+  /* pismo nadpisu podle stylu (Noviny Fraunces 400, ostatni Instrument Sans tucne) */
+  .cc-head {
+    font-family: var(--nx-head-font);
+    font-weight: var(--nx-head-weight);
   }
 
   /* hodnota z tiskarny (teplota, procenta, vrstva): mono, tabularni cislice */

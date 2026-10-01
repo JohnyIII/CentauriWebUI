@@ -14,7 +14,7 @@ interface StatusCardProps {
 }
 
 // Pozn.: nadpis je <div>, ne <h3> — `.nx-app h3` z nova-base ma vyssi specificitu nez utility.
-// nova: karta jako papir s tenkou linkou; stav jako .nx-tag (ctverecek v barve stavu)
+// nova: karta = plocha podle stylu (Card); stav jako .nx-tag (ctverecek v barve stavu)
 const STATUS_TAG: Record<NonNullable<StatusCardProps["status"]>, string> = {
   online: "nx-tag nx-tag--ok",
   warning: "nx-tag nx-tag--warn",
@@ -26,7 +26,7 @@ export function StatusCard({ title, icon, children, status, className }: StatusC
   return (
     <Card className={cn("flex min-w-0 flex-col", className)}>
       <div className="cc-card-head">
-        <div className="flex min-w-0 items-center gap-2 font-serif text-[1.3rem] font-normal tracking-tight">
+        <div className="flex min-w-0 items-center gap-2 cc-head text-[1.3rem] tracking-tight">
           <span className="flex-none text-ink-2 [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>
           <span className="truncate">{title}</span>
         </div>

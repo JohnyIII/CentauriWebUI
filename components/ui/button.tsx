@@ -5,17 +5,17 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  // nova .nx-btn: inkoust na papiru, rovne rohy, posunuty stin pri najeti
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap border font-sans text-sm font-semibold leading-none transition-[transform,box-shadow,background-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:translate-x-0 active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  // nova .nx-btn: inkoust na papiru, roh/stin/posun pri najeti podle stylu (Noviny rovne + posunuty stin)
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border font-sans text-sm font-semibold leading-none transition-[transform,box-shadow,background-color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:[transform:none] active:shadow-none disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "border-primary bg-primary text-primary-foreground hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--nx-accent)]",
+          "border-primary bg-primary text-primary-foreground hover:shadow-btn hover:[transform:var(--nx-btn-lift)]",
         destructive:
-          "border-destructive bg-destructive text-destructive-foreground hover:-translate-x-px hover:-translate-y-px hover:shadow-offset-sm",
+          "border-destructive bg-destructive text-destructive-foreground hover:shadow-offset-sm hover:[transform:var(--nx-btn-lift)]",
         outline:
-          "border-rule bg-transparent text-foreground hover:-translate-x-px hover:-translate-y-px hover:bg-hover hover:shadow-offset-sm",
+          "border-rule bg-transparent text-foreground hover:bg-hover hover:shadow-offset-sm hover:[transform:var(--nx-btn-lift)]",
         secondary:
           "border-rule-soft bg-paper text-foreground hover:border-rule hover:bg-hover",
         ghost: "border-transparent bg-transparent text-foreground hover:bg-hover",

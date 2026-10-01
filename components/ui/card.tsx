@@ -9,7 +9,8 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "border border-border bg-card text-card-foreground",
+      // nova plocha podle stylu: Noviny papir s tenkou linkou, Sklo pruhledne, Cisty stin, Hravy pastel
+      "rounded-lg border-[length:var(--nx-border-w)] border-card-border bg-surface text-card-foreground shadow-card [-webkit-backdrop-filter:var(--nx-blur)] [backdrop-filter:var(--nx-blur)]",
       className
     )}
     {...props}
@@ -36,7 +37,7 @@ const CardTitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "font-serif text-xl font-normal leading-tight tracking-tight",
+      "cc-head text-xl leading-tight tracking-tight",
       className
     )}
     {...props}

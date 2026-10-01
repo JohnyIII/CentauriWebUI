@@ -159,13 +159,13 @@ export function PrinterDiscovery({ onPrinterSelected, onManualConnect }: Printer
               {discoveredPrinters.map((printer) => (
                 <div
                   key={printer.id}
-                  className="cursor-pointer border border-rule-soft bg-paper p-3 transition-colors hover:border-rule hover:bg-hover"
+                  className="cursor-pointer rounded-lg border border-rule-soft bg-paper p-3 transition-colors hover:border-rule hover:bg-hover"
                   onClick={() => handlePrinterSelect(printer)}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-serif text-lg">{printer.data.Name}</span>
+                        <span className="cc-head text-lg">{printer.data.Name}</span>
                         {getStatusBadge(printer)}
                       </div>
                       <div className="text-sm text-ink-2">
