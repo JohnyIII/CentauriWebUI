@@ -801,6 +801,12 @@ export default function ElegooPrinterUI() {
     <div className="min-w-0">
       {/* Titulek */}
       <div className="nx-title">
+        <a
+          href="/portal/"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-3"
+        >
+          ← Portál
+        </a>
         <p className="nx-kicker">3D printer · SDCP over LAN</p>
         <h1>
           Elegoo Centauri <em>Carbon</em>
